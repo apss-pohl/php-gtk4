@@ -138,6 +138,50 @@ final class GtkInstancesTest extends GtkTestCase
         }
     }
 
+    /**
+     * The sweeps leave the interface fallbacks out ({@see GtkInstances::isInterfaceFallback()}),
+     * and this is what makes that lose nothing: every method a fallback declares is an alias of
+     * an interface's one C implementation, and the factory builds a class implementing each of
+     * them, so the sweeps already run the same code through it. A fallback that does not qualify
+     * stays a skip with its reason.
+     *
+     * @param class-string $class
+     */
+    #[\PHPUnit\Framework\Attributes\DataProvider('unreachableClasses')]
+    public function testAFallbackClassOnlyAliasesItsInterface(string $class, string $reason): void
+    {
+        if (!GtkInstances::isInterfaceFallback($class)) {
+            $this->expectNotToPerformAssertions();
+            return;
+        }
+        $short = substr($class, strlen('Gtk4\\'));
+        $stub = '';
+        foreach (glob(__DIR__ . '/../src/*/*.stub.php') ?: [] as $file) {
+            $stub .= file_get_contents($file);
+        }
+        $found = preg_match("/class $short\\b[^{]*{(.*?)\\n}/s", $stub, $body);
+        self::assertSame(1, $found, "$class: no stub declaration");
+        // each method, with the interface method it aliases when its docblock names one
+        $method = '/(?:@implementation-alias (\\S+)::(\\w+)\\s*\\*\\/\\s*)?public (?:static )?function (\\w+)\\(/';
+        preg_match_all($method, $body[1], $methods, PREG_SET_ORDER);
+        $declared = array_filter(
+            new ReflectionClass($class)->getMethods(),
+            static fn(\ReflectionMethod $m): bool
+                => $m->getDeclaringClass()->getName() === $class && !$m->isConstructor(),
+        );
+        self::assertCount(count($declared), $methods, "$class: the stub and the class disagree on its methods");
+        foreach ($methods as [, $interface, $target, $method]) {
+            self::assertTrue(
+                $target === $method && in_array($interface, class_implements($class), true),
+                "$class::$method() has C code of its own, which no sweep reaches",
+            );
+            $implementor = GtkInstances::implementorOf($interface);
+            self::assertNotNull($implementor);
+            self::assertNotNull(GtkInstances::make($implementor), "the sweeps build no $interface ($implementor)");
+            GtkInstances::release();
+        }
+    }
+
     /** The list is the exception, not the rule: the table has to carry its weight. */
     public function testTheListIsSmallerThanWhatTheFactoryCovers(): void
     {

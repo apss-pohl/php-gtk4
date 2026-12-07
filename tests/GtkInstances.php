@@ -160,6 +160,49 @@ final class GtkInstances
     }
 
     /**
+     * Whether $class is the generated fallback of an interface (`Gtk4\GtkEditableObject` for
+     * `GtkEditable`) whose methods the sweeps reach anyway: every interface it implements is also
+     * implemented by a class nothing excuses. The sweeps leave such a class out instead of
+     * skipping it; GtkInstancesTest::testAFallbackClassOnlyAliasesItsInterface() proves its methods
+     * are aliases and the implementor is built. `WebKitPermissionRequestObject` is no such class:
+     * every permission request is excused too.
+     *
+     * @param class-string $class
+     */
+    public static function isInterfaceFallback(string $class): bool
+    {
+        if (
+            !isset(self::UNREACHABLE[$class]) || !str_ends_with($class, 'Object')
+            || !interface_exists(substr($class, 0, -strlen('Object')))
+        ) {
+            return false;
+        }
+        foreach (class_implements($class) as $interface) {
+            if (self::implementorOf($interface) === null) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    /**
+     * A registered class that implements $interface and is not excused, or null.
+     *
+     * @param class-string $interface
+     * @return class-string|null
+     */
+    public static function implementorOf(string $interface): ?string
+    {
+        foreach (new \ReflectionExtension('gtk4')->getClasses() as $rc) {
+            $name = $rc->getName();
+            if (!$rc->isInterface() && $rc->implementsInterface($interface) && !isset(self::UNREACHABLE[$name])) {
+                return $name;
+            }
+        }
+        return null;
+    }
+
+    /**
      * An instance of $class, or null when nothing can build one.
      *
      * @param class-string $class
