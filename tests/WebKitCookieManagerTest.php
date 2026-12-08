@@ -107,11 +107,31 @@ final class WebKitCookieManagerTest extends GtkTestCase
             $c->get_expires()?->format_iso8601() ?? 'never',
         ), $all ?? []);
         return sprintf(
-            'Accept policy: %s. All cookies: %s. Now: %s.',
+            'Accept policy: %s. All cookies: %s. Now: %s. Added again: %s. In a new session: %s.',
             $policy->name ?? 'no answer',
             $all === null ? 'no answer' : ($held === [] ? 'none' : implode(', ', $held)),
             gmdate('Y-m-d\TH:i:s\Z'),
+            self::sticks($manager),
+            self::sticks(WebKitNetworkSession::new_ephemeral()->get_cookie_manager()),
         );
+    }
+
+    /**
+     * Whether a cookie added now comes back within 5 s: on the failed manager it tells a write
+     * lost at the session's start from a session that stores nothing, and on a new session one
+     * broken session from a broken network process.
+     */
+    private static function sticks(WebKitCookieManager $manager): string
+    {
+        self::add($manager, self::cookie('again'));
+        $deadline = microtime(true) + 5.0;
+        do {
+            $names = array_map(
+                static fn(SoupCookie $c): string => $c->get_name(),
+                self::cookiesOf($manager),
+            );
+        } while (!in_array('again', $names, true) && microtime(true) < $deadline);
+        return in_array('again', $names, true) ? 'stored' : 'lost too';
     }
 
     /** The session of manager(), held for the length of a test. */
