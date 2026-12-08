@@ -153,6 +153,17 @@ final class GtkInstancesTest extends GtkTestCase
         self::assertTrue($connection->is_closed(), 'every sweep would leave a bus connection open behind it');
     }
 
+    public function testReleaseAnswersAnInvocationNoSweepAnswered(): void
+    {
+        $invocation = GtkInstances::make(\Gtk4\GDBusMethodInvocation::class);
+        if (!$invocation instanceof \Gtk4\GDBusMethodInvocation) {
+            self::markTestSkipped('no session bus (tests/run.sh starts one)');
+        }
+        GtkInstances::release();
+        $this->expectException(\LogicException::class);   // GLib's reference went with that answer
+        $invocation->return_value([]);
+    }
+
     public function testTheWebKitCaptureRanWithoutProblems(): void
     {
         Features::requires('webkit');

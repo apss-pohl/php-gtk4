@@ -156,6 +156,11 @@ void arm(Object *self) {
 }
 }  // namespace
 
+// Exported form of threaded(), for the registries that keep an instance pointer (core/teardown).
+bool object_is_threaded(GObject *obj) {
+  return threaded(obj);
+}
+
 // MINIT: see object.h.
 void object_threaded_type(GType type) {
   threaded_types().push_back(type);

@@ -151,6 +151,17 @@ final class GtkInstances
         $owners = self::$owners;
         self::$owners = [];
         foreach ($owners as $owner) {
+            // GLib's reference on an invocation goes only with an answer, and it keeps its
+            // connection alive: answer before the connections close
+            if ($owner instanceof \Gtk4\GDBusMethodInvocation) {
+                try {
+                    $owner->return_dbus_error('org.phpgtk4.Sweep.Released', 'the sweep is over');
+                } catch (\LogicException) {
+                    // a sweep's return_*() answered it already
+                }
+            }
+        }
+        foreach ($owners as $owner) {
             if ($owner instanceof \Gtk4\GtkWindow) {
                 $owner->destroy();
             } elseif ($owner instanceof \Gtk4\GDBusConnection) {
@@ -1538,7 +1549,7 @@ final class GtkInstances
             array $parameters,
             \Gtk4\GDBusMethodInvocation $invocation,
         ) use (&$kept): void {
-            $kept = $invocation;
+            $kept = self::pin($invocation);   // release() answers it if no sweep did
         });
         $name = (string) $server->get_unique_name();
         $failed = null;
