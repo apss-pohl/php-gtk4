@@ -52,6 +52,9 @@ mirrored into `src/php_gtk4.h`, `src/gtk4.stub.php` and the built module by `./c
 
 - `GDBusConnection::remove_filter()` is gone: `add_filter()` was never bound, so no id PHP held was a filter,
   and every call was a GLib warning.
+- A `GtkBuilder` document with PHP handlers (`set_handlers()`) can no longer create a D-Bus object
+  (`GDBusAuthObserver`, `GDBusConnection`, ...): GLib may release one on a thread of its own at any time, so it
+  is a parse error. Create it with `new` and `connect()` its handlers.
 
 - **PHP 8.5 is the minimum.** `config.m4`, `config.w32` and `src/php_gtk4.h` refuse PHP 8.4, and
   releases no longer ship PHP 8.4 builds (Linux and Windows); the IDE stubs require PHP 8.5 too.

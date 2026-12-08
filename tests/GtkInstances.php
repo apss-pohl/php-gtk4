@@ -1573,7 +1573,11 @@ final class GtkInstances
         if ($kept === null && $failed !== null) {
             self::$captureProblems[] = "the sweep's Echo call failed: $failed";
         }
-        return $kept;
+        // the exported handler keeps $kept by reference, and the invocation keeps the connection
+        // that keeps the handler: drop that edge (the owners list pins the invocation)
+        $invocation = $kept;
+        $kept = null;
+        return $invocation;
     }
 
     /** One introspected interface with a method, a signal and a property, for the record sweeps. */

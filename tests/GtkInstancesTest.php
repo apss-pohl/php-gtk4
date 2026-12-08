@@ -148,8 +148,14 @@ final class GtkInstancesTest extends GtkTestCase
         if (!$connection instanceof \Gtk4\GDBusConnection) {
             self::markTestSkipped('no session bus (tests/run.sh starts one)');
         }
-        self::assertFalse($connection->is_closed());
+        $wasOpen = !$connection->is_closed();
         GtkInstances::release();
+        // close_sync() returns when the stream is closed; GDBus's worker sets the flag just after
+        $deadline = microtime(true) + 2;
+        while (!$connection->is_closed() && microtime(true) < $deadline) {
+            usleep(1000);
+        }
+        self::assertTrue($wasOpen, 'the factory hands out an open connection');
         self::assertTrue($connection->is_closed(), 'every sweep would leave a bus connection open behind it');
     }
 

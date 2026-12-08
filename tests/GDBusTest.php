@@ -297,6 +297,7 @@ final class GDBusTest extends GtkTestCase
         self::assertContains(self::me(), $names, 'one bus, two connections');
 
         $own->close_sync(null);
+        self::pumpUntil(fn(): bool => $own->is_closed(), 2000);   // GDBus's worker sets the flag just after
         self::assertTrue($own->is_closed());
         self::assertFalse(self::connection()->is_closed(), 'the singleton is untouched');
     }
