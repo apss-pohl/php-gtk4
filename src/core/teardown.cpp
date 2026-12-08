@@ -39,6 +39,13 @@ void teardown_untrack_closure(GClosure *closure) {
   closures().erase(closure);
 }
 
+// Called for a closure finalized on another thread (core/gsignal) once its thread reaps it: only
+// if no newer closure took its address meanwhile - GLib never hands out a handler id twice.
+void teardown_untrack_closure(GClosure *closure, gulong handler_id) {
+  const auto it = closures().find(closure);
+  if (it != closures().end() && it->second.id == handler_id) closures().erase(it);
+}
+
 // Called by GLib::idle_add()/timeout_add().
 void teardown_track_source(guint source_id) {
   sources().insert(source_id);
@@ -71,6 +78,7 @@ void teardown_untrack_notified(gpointer key) {
 // which untracks), so each step takes the *current* first entry rather than iterating a snapshot:
 // one disconnect/clear may finalize other tracked objects and remove their entries too.
 void teardown_request() {
+  closure_reap_orphans();  // an orphan's instance is gone: its entry must not reach the loop
   while (!closures().empty()) {
     const auto [closure, h] = *closures().begin();
     closures().erase(closure);  // in case the disconnect does not finalize it right away

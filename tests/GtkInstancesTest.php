@@ -117,12 +117,12 @@ final class GtkInstancesTest extends GtkTestCase
         $instance = $class === GtkWindow::class ? $this->window() : GtkInstances::make($class);
         if ($instance === null && isset(GtkInstances::ENVIRONMENTAL[$class])) {
             $reason = GtkInstances::ENVIRONMENTAL[$class];
-            if ($reason !== GtkInstances::NEEDS_FAKE_INPUT || !GtkInstances::canFakeInput()) {
+            if (!GtkInstances::provides($reason)) {
                 self::markTestSkipped("$class: $reason");
             }
             self::fail(
-                "fake input works here, yet it handed out no $class: the sweeps lose it under a reason that is "
-                    . 'not true on this machine' . (GtkInstances::captureProblems() === []
+                "this machine has what $class needs ($reason), yet the factory handed out none: the sweeps lose it "
+                    . 'under a reason that is not true here' . (GtkInstances::captureProblems() === []
                     ? ''
                     : '; ' . implode('; ', GtkInstances::captureProblems())),
             );
@@ -142,6 +142,17 @@ final class GtkInstancesTest extends GtkTestCase
      * a capture that only half worked, even where every class still came back (a wait on a value
      * an arrow function had captured by value once ran its full 20 s three times over).
      */
+    public function testReleaseClosesTheConnectionsItPinned(): void
+    {
+        $connection = GtkInstances::make(\Gtk4\GDBusConnection::class);
+        if (!$connection instanceof \Gtk4\GDBusConnection) {
+            self::markTestSkipped('no session bus (tests/run.sh starts one)');
+        }
+        self::assertFalse($connection->is_closed());
+        GtkInstances::release();
+        self::assertTrue($connection->is_closed(), 'every sweep would leave a bus connection open behind it');
+    }
+
     public function testTheWebKitCaptureRanWithoutProblems(): void
     {
         Features::requires('webkit');
