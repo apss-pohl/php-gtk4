@@ -13,6 +13,7 @@ use Gtk4\WebKitCookieAcceptPolicy;
 use Gtk4\WebKitCookieManager;
 use Gtk4\WebKitCookiePersistentStorage;
 use Gtk4\WebKitNetworkSession;
+use PHPUnit\Framework\AssertionFailedError;
 
 /**
  * Cookies in and out of a network session, which is what binding `SoupCookie` was for: the
@@ -123,14 +124,19 @@ final class WebKitCookieManagerTest extends GtkTestCase
      */
     private static function sticks(WebKitCookieManager $manager): string
     {
-        self::add($manager, self::cookie('again'));
-        $deadline = microtime(true) + 5.0;
-        do {
-            $names = array_map(
-                static fn(SoupCookie $c): string => $c->get_name(),
-                self::cookiesOf($manager),
-            );
-        } while (!in_array('again', $names, true) && microtime(true) < $deadline);
+        try {
+            self::add($manager, self::cookie('again'));
+            $deadline = microtime(true) + 5.0;
+            do {
+                $names = array_map(
+                    static fn(SoupCookie $c): string => $c->get_name(),
+                    self::cookiesOf($manager),
+                );
+            } while (!in_array('again', $names, true) && microtime(true) < $deadline);
+        } catch (AssertionFailedError $e) {
+            // a network process that stopped answering: say so instead of replacing the report
+            return 'no answer (' . $e->getMessage() . ')';
+        }
         return in_array('again', $names, true) ? 'stored' : 'lost too';
     }
 
