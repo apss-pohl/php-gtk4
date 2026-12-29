@@ -151,7 +151,7 @@ versions follow [SemVer](https://semver.org/). The version lives in `VERSION` at
   - `GdkTexture::new_for_pixbuf()`: `new GdkMemoryTexture()` with the pixbuf's `read_pixel_bytes()`, or
     `GdkTexture::new_from_bytes()`.
   - `GdkPixbuf::new_from_xpm_data()`: GdkPixbuf 2.44 deprecates the XPM format.
-  - `GtkCalendar::select_day()`: `set_year()`, `set_month()` and `set_day()`.
+  - `GtkCalendar::select_day()`: `set_day(1)`, then `set_year()`, `set_month()` and `set_day()`.
   - `GtkCssProvider::load_named()`: `load_from_resource()`, `load_from_path()` or `load_from_string()`.
   - `GtkEventControllerKey::forward()`, `GtkFileFilter::add_pixbuf_formats()` (`add_mime_type()` for each
     of `GdkPixbuf::get_formats()`), `GtkIconPaintable::get_icon_name()` and `is_symbolic()`.

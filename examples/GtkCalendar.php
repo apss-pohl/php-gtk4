@@ -67,7 +67,8 @@ return Demo::page(
 
         // set_month() refuses a date that does not exist: February on the 31st goes by way of its last day
         $showMonth = static function (int $month) use ($calendar): void {
-            $days = (int) new \DateTimeImmutable(sprintf('%04d-%02d-01', $calendar->get_year(), $month + 1))->format('t');
+            $first = new \DateTimeImmutable(sprintf('%04d-%02d-01', $calendar->get_year(), $month + 1));
+            $days = (int) $first->format('t');
             $calendar->set_day(min($calendar->get_day(), $days));
             $calendar->set_month($month);
         };

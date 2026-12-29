@@ -613,6 +613,7 @@ final class ArgumentGuardTest extends GtkTestCase
     public static function datesThatDoNotExist(): iterable
     {
         yield 'February on the 31st' => [2027, 0, 31, 'set_month', 1];
+        yield 'February on the 29th in a common year' => [2027, 0, 29, 'set_month', 1];
         yield 'April on the 31st' => [2027, 2, 31, 'set_month', 3];
         yield '29 February in a common year' => [2028, 1, 29, 'set_year', 2027];
         yield 'the 31st in April' => [2027, 3, 30, 'set_day', 31];
@@ -625,6 +626,9 @@ final class ArgumentGuardTest extends GtkTestCase
         self::assertSame(29, $calendar->get_day(), '29 February in a leap year');
         $calendar->set_year(2032);
         self::assertSame([2032, 1, 29], [$calendar->get_year(), $calendar->get_month(), $calendar->get_day()]);
+        $calendar->set_month(0);
+        $calendar->set_month(1);
+        self::assertSame([1, 29], [$calendar->get_month(), $calendar->get_day()], 'and back from January');
         $calendar->set_month(0);
         $calendar->set_day(31);
         self::assertSame([0, 31], [$calendar->get_month(), $calendar->get_day()]);

@@ -794,7 +794,8 @@ const ARG_PRECONDITIONS = [
     // so a call that works on most days did nothing on a month's last ones (RobustnessTest, 2026-12-29).
     // PARAM_DOMAINS has already bounded the argument itself.
     'gtk_calendar_set_day' => [[1, 'g_date_valid_dmy(static_cast<GDateDay>(day), '
-        . 'static_cast<GDateMonth>(gtk_calendar_get_month(self) + 1), static_cast<GDateYear>(gtk_calendar_get_year(self)))',
+        . 'static_cast<GDateMonth>(gtk_calendar_get_month(self) + 1), '
+        . 'static_cast<GDateYear>(gtk_calendar_get_year(self)))',
         'must give a date that exists: the calendar keeps the rest of its date']],
     'gtk_calendar_set_month' => [[1, 'g_date_valid_dmy(static_cast<GDateDay>(gtk_calendar_get_day(self)), '
         . 'static_cast<GDateMonth>(month + 1), static_cast<GDateYear>(gtk_calendar_get_year(self)))',
