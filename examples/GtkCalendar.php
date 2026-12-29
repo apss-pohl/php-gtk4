@@ -67,11 +67,13 @@ return Demo::page(
 
         $previous = GtkButton::new_with_label('month -1');
         $previous->connect('clicked', function () use ($calendar, $describe): void {
+            $calendar->set_day(min($calendar->get_day(), 28));   // a day every month has
             $calendar->set_month(($calendar->get_month() + 11) % 12);
             $describe();
         });
         $next = GtkButton::new_with_label('month +1');
         $next->connect('clicked', function () use ($calendar, $describe): void {
+            $calendar->set_day(min($calendar->get_day(), 28));   // a day every month has
             $calendar->set_month(($calendar->get_month() + 1) % 12);
             $describe();
         });
