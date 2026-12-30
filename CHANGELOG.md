@@ -25,6 +25,18 @@ versions follow [SemVer](https://semver.org/). The version lives in `VERSION` at
   GTK called left GTK in the middle of what it was doing: a main loop that still counted as running, and,
   during the request shutdown, an exit code of 1 or a crash. The script now ends as after any fatal error,
   with exit code 255, and GTK works on in the shutdown functions.
+- A print preview the application draws itself: `GtkPrintOperation` implements `GtkPrintOperationPreview`.
+  A `preview` handler that returns true takes the preview over; from the `ready` signal on `render_page()`
+  draws a page into the cairo context given to the print context, `is_selected()` asks the print settings,
+  and `end_preview()` finishes the operation (`examples/GtkPrintOperationPreview.php`). The three methods are
+  a `LogicException` outside such a preview, and `GObject::emit()` refuses `preview`, `ready` and
+  `got-page-size`.
+
+### Fixed
+
+- A `preview` handler of `GtkPrintOperation` that returned true without giving the print context a cairo
+  context ended the process. A second `run()` of the same operation is a `LogicException` now, where GTK
+  only complained.
 - Memory leaks: `GKeyFile::get_boolean_list()`, `get_integer_list()` and `get_double_list()` kept the list
   GLib returned on every call, and `to_gvariant()` of `GtkPrintSettings`, `GtkPageSetup`, `GtkPaperSize` and
   `GtkFileFilter` the variant GTK built. `GTlsCertificate::get_dns_names()` kept every name it returned.
