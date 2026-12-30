@@ -27,4 +27,8 @@ void register_GdkEventSequence(
 // GtkLabel's dispose gives a label's primary selection up (gen/overrides/Gtk.Label.cpp)
 void label_primary_claim_minit();
 void label_primary_claim_mshutdown();
+// a WebKitDownload that is over (failed, finished or cancelled) refuses cancel()
+// (gen/overrides/WebKit.Download.cpp)
+void download_over_minit();
+void download_over_mshutdown();
 }  // namespace phpgtk

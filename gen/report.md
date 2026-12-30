@@ -1670,6 +1670,7 @@ Skipped members, by class. Fix with gen/overrides (a hand-written body), gen/ski
 - `Gtk.TextIter`: set_line_index (pre), set_line_offset (pre)
 - `Gtk.Widget`: insert_action_group (post+pre)
 - `Pango.GlyphString`: set_size (post+pre)
+- `WebKit.Download`: cancel (post+pre)
 - `WebKit.NetworkSession`: get_cookie_manager (post)
 
 ## Emitted files

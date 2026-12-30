@@ -1016,6 +1016,19 @@ final class GtkInstances
     private static ?array $inputEvents = null;
 
     /**
+     * Whether no instance of $class is fine: it is UNREACHABLE, or ENVIRONMENTAL for a reason this
+     * machine does not provide - the rule GtkInstancesTest::testEveryClassIsBuiltOrExcused holds the
+     * factory to, for the processes that test does not run in (tests/scripts/sequence-sweep.php).
+     *
+     * @param class-string $class
+     */
+    public static function excused(string $class): bool
+    {
+        $reason = self::ENVIRONMENTAL[$class] ?? null;
+        return isset(self::UNREACHABLE[$class]) || ($reason !== null && !self::provides($reason));
+    }
+
+    /**
      * Whether this machine has what an ENVIRONMENTAL $reason names, where that can be told: a
      * class excused with it on a machine that has it is a capture that failed, not a missing
      * capability. False for the reasons nothing here can check.

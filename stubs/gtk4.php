@@ -38139,7 +38139,11 @@ final class WebKitDownload extends GObject
     private function __construct()
     {
     }
-    /** Cancels the download. */
+    /**
+     * Cancels the download. Once it is over - done, failed, or cancelled already - there is nothing
+     * left to cancel, and this throws a `LogicException`: WebKit would end the process. That holds in
+     * a ::failed or ::finished handler too.
+     */
     public function cancel(): void
     {
     }

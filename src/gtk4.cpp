@@ -190,6 +190,9 @@ static PHP_MINIT_FUNCTION(gtk4) {
   phpgtk::object_threaded_type(G_TYPE_DBUS_METHOD_INVOCATION);
   phpgtk::label_primary_claim_minit();  // a label that goes gives its primary selection up
   phpgtk::fibers_minit();               // Fiber::suspend() where GLib cannot follow it
+#ifdef PHPGTK_WITH_WEBKIT
+  phpgtk::download_over_minit();  // cancel() on a download that is over is refused
+#endif
 
   // dl() registers the classes at runtime, where OPcache leaves the enum case names un-interned.
   if (type == MODULE_TEMPORARY) phpgtk::enums_hold_case_names(module_number);
@@ -233,6 +236,9 @@ static PHP_MSHUTDOWN_FUNCTION(gtk4) {
     wait_for_font_thread();
     phpgtk::label_primary_claim_mshutdown();
     phpgtk::fibers_mshutdown();
+#ifdef PHPGTK_WITH_WEBKIT
+    phpgtk::download_over_mshutdown();
+#endif
     phpgtk::diagnostics_mshutdown();  // the engine must not call into it any more
   }
   UNREGISTER_INI_ENTRIES();
