@@ -72,32 +72,21 @@ final class SequenceSweepTest extends TestCase
     ];
 
     /**
-     * A case that runs this long hangs. Generous: what the factory captures once per process (a page
-     * WebKit loads, a drag from faked input) is built inside the first case of the child that needs it.
+     * A case that runs this long hangs. Generous: what the factory captures once per process (a drag
+     * from faked input) is built inside the first case of the child that needs it. What a page WebKit
+     * loads hands out is captured before the first case on such a class (tests/scripts/sequence-sweep.php).
      */
     private const float HANG_SECONDS = 60.0;
 
+    /**
+     * The same for a child's CHECK of a WebKit class, which may capture the page's objects: longer
+     * than the waits of GtkInstances::capture() (20 s each) together, so one that runs out comes
+     * back as a PROBLEM line naming the wait, not as a killed child.
+     */
+    private const float CHECK_SECONDS = 180.0;
+
     /** The same for a pinned case, which is expected to: misjudging a slow one only keeps its line. */
     private const float PINNED_HANG_SECONDS = 1.0;
-
-    /**
-     * What WebKit hands out only while a page runs ({@see GtkInstances::captured()}): a child that
-     * needs one loads the page again, and in CI every such case hung for a minute that way
-     * (https://github.com/APS-Services/php-gtk4/pull/31, the first two runs). Not swept until a
-     * child can get them as cheaply as RobustnessTest's one process does.
-     *
-     * @var list<class-string>
-     */
-    private const array PAGE_CAPTURED = [
-        \Gtk4\WebKitClipboardPermissionRequest::class, \Gtk4\WebKitColorChooserRequest::class,
-        \Gtk4\WebKitDownload::class, \Gtk4\WebKitFileChooserRequest::class,
-        \Gtk4\WebKitFormSubmissionRequest::class, \Gtk4\WebKitGeolocationPermissionRequest::class,
-        \Gtk4\WebKitNavigationPolicyDecision::class, \Gtk4\WebKitNotification::class,
-        \Gtk4\WebKitNotificationPermissionRequest::class, \Gtk4\WebKitOptionMenu::class,
-        \Gtk4\WebKitPointerLockPermissionRequest::class, \Gtk4\WebKitPolicyDecision::class,
-        \Gtk4\WebKitResponsePolicyDecision::class, \Gtk4\WebKitScriptDialog::class,
-        \Gtk4\WebKitURISchemeRequest::class, \Gtk4\WebKitUserMediaPermissionRequest::class,
-    ];
 
     /**
      * Argument-less methods the sequence sweep does not call, and why.
@@ -189,6 +178,8 @@ final class SequenceSweepTest extends TestCase
         file_put_contents("$scratch/skip", implode("\n", $skip));
         $ran = [];
         $ended = [];
+        $problems = [];
+        $checked = [];
         $from = 0;
         try {
             while (true) {
@@ -202,7 +193,20 @@ final class SequenceSweepTest extends TestCase
                     if ($line === 'DONE') {
                         self::assertSame(0, $status, "the $sweep child that ran from case $from on ended badly "
                             . "after its last case:\n$output");
+                        self::assertSame([], array_values(array_unique($problems)), "capturing WebKit's objects "
+                            . "went wrong in the $sweep children, so their cases ran on nothing");
+                        $webkit = array_filter(
+                            array_map(static fn(string $key): string => strstr($key, '::', true) ?: $key, $ran),
+                            static fn(string $class): bool => str_starts_with($class, 'Gtk4\\WebKit'),
+                        );
+                        self::assertSame([], array_values(array_diff(array_unique($webkit), $checked)), 'cases '
+                            . 'on these WebKit classes ran without the check that they have an instance');
                         return [$ran, $ended];
+                    }
+                    if (str_starts_with($line, 'PROBLEM ')) {
+                        $problems[] = substr($line, 8);
+                    } elseif (str_starts_with($line, 'CHECK ')) {
+                        $checked[] = substr($line, 6);
                     }
                     if (preg_match('/^BEGIN (\d+) (.+)$/', $line, $m) === 1) {
                         $open = $m;
@@ -213,7 +217,8 @@ final class SequenceSweepTest extends TestCase
                 }
                 if ($open === null) {
                     self::fail("the $sweep child ended outside a case, from case $from on (status "
-                        . var_export($status, true) . "):\n$output");
+                        . var_export($status, true) . ', last logged: ' . var_export(end($lines), true)
+                        . "):\n$output");
                 }
                 // GTK's or ASan's last words, which the next child's output replaces
                 $last = implode("\n", array_slice(explode("\n", trim($output)), -20));
@@ -261,7 +266,11 @@ final class SequenceSweepTest extends TestCase
                 $lines = $now;
                 $since = microtime(true);
                 $current = preg_match('/^BEGIN \d+ (.+)$/', (string) end($lines), $m) === 1 ? $m[1] : '';
-                $budget = in_array($current, $pinned, true) ? self::PINNED_HANG_SECONDS : self::HANG_SECONDS;
+                $budget = match (true) {
+                    in_array($current, $pinned, true) => self::PINNED_HANG_SECONDS,
+                    str_starts_with((string) end($lines), 'CHECK ') => self::CHECK_SECONDS,
+                    default => self::HANG_SECONDS,
+                };
             }
         } while ($status['running'] && microtime(true) - $since < $budget);
         if ($status['running']) {
@@ -282,9 +291,6 @@ final class SequenceSweepTest extends TestCase
     public static function cases(string $sweep): \Generator
     {
         foreach (RobustnessTest::methods() as [$class, $method]) {
-            if (in_array($class, self::PAGE_CAPTURED, true)) {
-                continue;
-            }
             $rm = new ReflectionMethod($class, $method);
             $cases = match ($sweep) {
                 'relation' => self::relationCases($rm),
@@ -302,7 +308,7 @@ final class SequenceSweepTest extends TestCase
         foreach (RobustnessTest::properties() as [$class, $name, $type, $access]) {
             $type = 'Gtk4\\' . ltrim($type, '?');
             $typed = class_exists($type) || interface_exists($type);
-            if ($access === 'read' || !$typed || in_array($class, self::PAGE_CAPTURED, true)) {
+            if ($access === 'read' || !$typed) {
                 continue;
             }
             $key = "$class::\$$name";

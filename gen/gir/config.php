@@ -1302,6 +1302,10 @@ const EMIT_GUARDS = [
     // WebKit's handler ends the chooser and drops its reference to the request: a second
     // finished, after the page's chooser has gone, unrefs what is no longer an object
     'WebKitColorChooserRequest::finished' => [['run-by', 'WebKit', 'finish(), cancel()']],
+    // what marks a download as over (gen/overrides/WebKit.Download.cpp): emitted from PHP, a download
+    // still running would refuse cancel()
+    'WebKitDownload::failed' => [['run-by', 'WebKit', 'cancel()']],
+    'WebKitDownload::finished' => [['run-by', 'WebKit', 'cancel()']],
     // keybinding signals: move-focus forwards to get_root(); GtkPopover passes the window's focus
     // widget on unchecked; GtkPaned finds no realized panes otherwise (an abort), and the emoji
     // chooser of GtkText and GtkTextView crashed on an unrealized widget

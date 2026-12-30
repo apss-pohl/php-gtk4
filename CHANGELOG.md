@@ -17,6 +17,8 @@ versions follow [SemVer](https://semver.org/). The version lives in `VERSION` at
 
 ### Fixed
 
+- `WebKitDownload::cancel()` on a download that is over (done, failed or cancelled already) ended the
+  process; it throws a `LogicException` now.
 - `GListStore` refuses an item that is not of its item type with a `ValueError` in `append()`, `insert()`,
   `find()` and `splice()`, instead of a GLib warning and nothing done.
 - An engine fatal error (a compile error, the time limit) inside a callback, a signal handler or a vfunc that
