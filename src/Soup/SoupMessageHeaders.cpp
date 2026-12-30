@@ -6,6 +6,7 @@
 #include "core/object.h"
 #include <cstring>
 #include "core/enums.h"
+#include "core/collections.h"
 #include "core/callback.h"
 #include <array>
 
@@ -134,6 +135,36 @@ ZEND_METHOD(Gtk4_SoupMessageHeaders, foreach) {
   if (cb_func != nullptr) {
     callback_free(cb_func);
     callback_drain();
+  }
+}
+
+/**
+ * Gtk4\SoupMessageHeaders::get_content_disposition(): ?array
+ *
+ * Looks up the "Content-Disposition" header in $hdrs, parses it, and returns its value in
+ * *$disposition and *$params.
+ */
+ZEND_METHOD(Gtk4_SoupMessageHeaders, get_content_disposition) {
+  ZEND_PARSE_PARAMETERS_NONE();
+  SoupMessageHeaders *self = PHPGTK_BOXED_SELF(SoupMessageHeaders);
+  char *disposition = nullptr;
+  GHashTable *params = nullptr;
+  if (!soup_message_headers_get_content_disposition(self, &disposition, &params)) RETURN_NULL();
+  array_init_size(return_value, 2);
+  {
+    zval item;
+    if (disposition == nullptr) {
+      ZVAL_NULL(&item);
+    } else {
+      ZVAL_STRING(&item, disposition);
+    }
+    g_free(disposition);
+    add_next_index_zval(return_value, &item);
+  }
+  {
+    zval item;
+    string_table_to_php(params, Transfer::Full, &item);
+    add_next_index_zval(return_value, &item);
   }
 }
 

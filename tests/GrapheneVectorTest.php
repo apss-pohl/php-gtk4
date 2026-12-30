@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace PhpGtk4\Tests;
 
+use Gtk4\GrapheneMatrix;
 use Gtk4\GrapheneVec2;
 use Gtk4\GrapheneVec3;
 use Gtk4\GrapheneVec4;
@@ -44,6 +45,31 @@ final class GrapheneVectorTest extends GtkTestCase
     }
 
     // ---------------------------------------------------------------- Vec2
+
+    /** A C array of a fixed size is a PHP list of exactly that many numbers. */
+    public function testAVectorTakesItsComponentsFromAList(): void
+    {
+        $v2 = GrapheneVec2::alloc()->init_from_float([1.5, -2]);
+        self::assertEqualsWithDelta([1.5, -2.0], [$v2->get_x(), $v2->get_y()], self::EPSILON);
+        $v3 = GrapheneVec3::alloc()->init_from_float([1, 2, 3]);
+        self::assertEqualsWithDelta([1.0, 2.0, 3.0], [$v3->get_x(), $v3->get_y(), $v3->get_z()], self::EPSILON);
+        $v4 = GrapheneVec4::alloc()->init_from_float([1, 2, 3, 4.25]);
+        self::assertEqualsWithDelta(4.25, $v4->get_w(), self::EPSILON);
+        $m = GrapheneMatrix::alloc()->init_from_float(range(1, 16));
+        self::assertEqualsWithDelta(7.0, $m->get_value(1, 2), self::EPSILON);
+
+        // the callee reads exactly that many floats: a shorter list would be read past its end
+        foreach ([[1.0, 2.0], [1.0, 2.0, 3.0, 4.0], []] as $wrong) {
+            try {
+                GrapheneVec3::alloc()->init_from_float($wrong);
+                self::fail('a list of ' . count($wrong) . ' was taken for 3 floats');
+            } catch (\ValueError $e) {
+                self::assertStringContainsString('must have exactly 3 elements', $e->getMessage());
+            }
+        }
+        $this->expectException(\TypeError::class);
+        GrapheneVec2::alloc()->init_from_float([1.0, 'two']);
+    }
 
     public function testAVec2CarriesWhatItWasInitialisedWith(): void
     {

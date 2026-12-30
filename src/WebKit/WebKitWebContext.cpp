@@ -256,6 +256,46 @@ ZEND_METHOD(Gtk4_WebKitWebContext, get_time_zone_override) {
 }
 
 /**
+ * Gtk4\WebKitWebContext::initialize_notification_permissions(array $allowed_origins, array
+ * $disallowed_origins): void
+ *
+ * Sets initial desktop notification permissions for the $context.
+ */
+ZEND_METHOD(Gtk4_WebKitWebContext, initialize_notification_permissions) {
+  zval *allowed_origins;
+  zval *disallowed_origins;
+  ZEND_PARSE_PARAMETERS_START(2, 2)
+  Z_PARAM_ARRAY(allowed_origins)
+  Z_PARAM_ARRAY(disallowed_origins)
+  ZEND_PARSE_PARAMETERS_END();
+  WebKitWebContext *self = PHPGTK_SELF(WebKitWebContext, WEBKIT_TYPE_WEB_CONTEXT);
+  gsize allowed_origins_n = 0;
+  gpointer *allowed_origins_v =
+      handle_array_from_php(allowed_origins, WEBKIT_TYPE_SECURITY_ORIGIN, &allowed_origins_n, 1);
+  if (allowed_origins_v == nullptr) RETURN_THROWS();
+  GList *allowed_origins_l = nullptr;
+  for (gsize i = allowed_origins_n; i > 0; i--)
+    allowed_origins_l = g_list_prepend(allowed_origins_l, allowed_origins_v[i - 1]);
+  gsize disallowed_origins_n = 0;
+  gpointer *disallowed_origins_v = handle_array_from_php(
+      disallowed_origins, WEBKIT_TYPE_SECURITY_ORIGIN, &disallowed_origins_n, 2);
+  if (disallowed_origins_v == nullptr) {
+    g_list_free(allowed_origins_l);
+    g_free(static_cast<gpointer>(allowed_origins_v));
+    RETURN_THROWS();
+  }
+  GList *disallowed_origins_l = nullptr;
+  for (gsize i = disallowed_origins_n; i > 0; i--)
+    disallowed_origins_l = g_list_prepend(disallowed_origins_l, disallowed_origins_v[i - 1]);
+  webkit_web_context_initialize_notification_permissions(self, allowed_origins_l,
+                                                         disallowed_origins_l);
+  g_list_free(allowed_origins_l);
+  g_free(static_cast<gpointer>(allowed_origins_v));
+  g_list_free(disallowed_origins_l);
+  g_free(static_cast<gpointer>(disallowed_origins_v));
+}
+
+/**
  * Gtk4\WebKitWebContext::is_automation_allowed(): bool
  *
  * Get whether automation is allowed in $context.

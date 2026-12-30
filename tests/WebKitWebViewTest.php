@@ -608,4 +608,37 @@ final class WebKitWebViewTest extends GtkTestCase
         self::assertSame(1, $loads);
         self::assertSame('file:///sub/', $view->seen);
     }
+
+    /** Lists GTK hands out through out parameters arrive as PHP lists: a form's text fields. */
+    public function testASubmittedFormListsItsTextFields(): void
+    {
+        $fields = false;
+        $this->loaded(
+            '<form action="#"><input name="first" value="one"><input name="second" value="two"></form>'
+            . '<script>document.forms[0].submit();</script>',
+            static function (WebKitWebView $view) use (&$fields): void {
+                $view->connect('submit-form', static function (
+                    WebKitWebView $v,
+                    \Gtk4\WebKitFormSubmissionRequest $request,
+                ) use (&$fields): void {
+                    $fields = $request->list_text_fields();
+                    $request->submit();
+                });
+            },
+        );
+        self::pumpUntil(static function () use (&$fields): bool {
+            return $fields !== false;
+        });
+        self::assertSame([['first', 'second'], ['one', 'two']], $fields);
+    }
+
+    /**
+     * An input method that composes nothing: no text, no underlines, the cursor at the start. Only
+     * the empty list is reached from PHP - the vfunc that would fill it is not bound.
+     */
+    public function testAnInputMethodContextAnswersItsPreedit(): void
+    {
+        $context = new class extends \Gtk4\WebKitInputMethodContext {};
+        self::assertSame(['', [], 0], $context->get_preedit());
+    }
 }

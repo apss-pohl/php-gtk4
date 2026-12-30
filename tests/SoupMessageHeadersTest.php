@@ -85,6 +85,20 @@ final class SoupMessageHeadersTest extends GtkTestCase
         self::assertFalse($headers->header_contains('Cache-Control', 'immutable'));
     }
 
+    /** A header's parameters are a GHashTable of strings in C and an array of name => value in PHP. */
+    public function testAHeadersParametersAreAnArray(): void
+    {
+        $headers = new SoupMessageHeaders(SoupMessageHeadersType::Response);
+        self::assertNull($headers->get_content_disposition(), 'no such header yet');
+
+        $headers->replace('Content-Disposition', 'attachment; filename="report.pdf"; flag; size=7');
+        // a name without a value is null; a GHashTable keeps no order
+        self::assertEquals(
+            ['attachment', ['filename' => 'report.pdf', 'flag' => null, 'size' => '7']],
+            $headers->get_content_disposition(),
+        );
+    }
+
     public function testContentLengthIsANumber(): void
     {
         $headers = new SoupMessageHeaders(SoupMessageHeadersType::Response);

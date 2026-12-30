@@ -26,6 +26,22 @@ final class OutputStreamTest extends GtkTestCase
         self::assertSame('hello world', $stream->steal_as_bytes());
     }
 
+    /** A buffer beside its length is one PHP string: bytes, so a NUL and invalid UTF-8 pass. */
+    public function testAStringIsWrittenAsItsBytes(): void
+    {
+        $stream = GMemoryOutputStream::new_resizable();
+        self::assertSame(3, $stream->write("a\0b", null));
+        self::assertSame(2, $stream->write_all("\xff\xfe", null));
+        self::assertSame(0, $stream->write('', null));
+        $stream->close(null);
+        self::assertSame("a\0b\xff\xfe", $stream->steal_as_bytes());
+
+        // the asynchronous writes would read the string after PHP may have freed it
+        foreach (['write_async', 'write_all_async'] as $later) {
+            self::assertFalse(method_exists($stream, $later), "$later() keeps a borrowed buffer: write_bytes_async()");
+        }
+    }
+
     /** The buffer belongs to the stream until it is closed. */
     public function testTakingTheBytesOfAnOpenStreamIsRefused(): void
     {

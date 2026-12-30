@@ -70,7 +70,7 @@ Gtk.FixedLayoutChild.property:transform   GTK 4.14's getter hands the GValue the
 Gtk.PrintContext.__construct   GTK creates the context inside a print operation (draw-page hands it over); one from g_object_new() has no page setup or cairo context and its getters dereference NULL (SIGSEGV)
 Gtk.PrintOperation.vfunc_preview   GTK's own preview, which belongs to the `preview` emission of a running operation: outside it it takes over the print context and leaves handlers behind; a `preview` handler that returns false gets it
 Gtk.PrintOperationPreview.vfuncs   only GtkPrintOperation implements it, with state GTK keeps private; nothing in GTK asks another implementation
-GdkPixbuf.PixbufLoader.write   a C byte array with its length; write_bytes() takes the same bytes as a PHP string
+GdkPixbuf.PixbufLoader.write   the same bytes as write_bytes(), which takes them as a PHP string: one way to write is enough
 GdkPixbuf.Pixbuf.get_pixels_with_length   a bare pointer into the pixel buffer; read_pixel_bytes() answers the same bytes as a PHP string
 GdkPixbuf.Pixbuf.new_from_data   takes a caller-owned pixel buffer with a destroy callback; new_from_bytes() copies the same bytes
 GdkPixbuf.Pixbuf.get_pixels   a bare pointer into the pixel buffer (the shadowing get_pixels_with_length is skipped for the same reason); read_pixel_bytes() answers the bytes
@@ -150,3 +150,37 @@ Gio.DBusProxy.vfuncs   as Pango.Font.vfuncs: a proxy only comes from new_sync() 
 Gtk.ShortcutTrigger.__construct   abstract with a private class struct: a PHP subtype has NULL trigger/hash/compare/print slots and segfaults on first use (to_string()) - GtkKeyvalTrigger or parse_string() build one
 Gtk.ShortcutAction.__construct    abstract with a private class struct, as Gtk.ShortcutTrigger: a PHP subtype segfaults in to_string()/activate() - GtkCallbackAction runs PHP when a shortcut fires
 Gtk.ShortcutController.new_for_model   a controller over a model ignores add_shortcut()/remove_shortcut() without a word and takes a model of any item type; GtkShortcutController + add_shortcut() covers what a widget needs
+Gio.Task.return_value   a GValue result is a third kind next to return_int() and return_boolean(), and GLib checks the kind on no propagate_*(): propagate_int() of a value result answers with a pointer, propagate_value() of an int result is a CRITICAL - binding it needs the result's kind tracked in the prelude
+Gio.Task.propagate_value   as return_value()
+Gdk.Display.get_setting   the GValue goes in initialised with the type the caller expects and comes back filled: neither an input nor an output parameter
+Gtk.DragIcon.create_widget_for_value   GIR calls the result transfer full, but GTK hands out a new floating widget: adopting it as both gives its one reference away twice (the handle dies with a CRITICAL) - needs an override that sinks it; set_child() with a widget of one's own does the same
+Gio.ActionMap.add_action_entries   an array of C structs holding C callbacks; add_action() with a GSimpleAction and connect('activate') is the PHP form
+Gio.ActionMap.remove_action_entries   as add_action_entries(); remove_action() by name
+Gio.Application.add_main_option_entries   an array of GOptionEntry structs pointing at C variables; add_main_option() adds one option
+Gio.Application.open   an array of GFile beside its length, where a GFile is a path here (no GFile class), as method and as vfunc; the `open` signal hands the same array out as a gpointer, so receiving files needs the same conversion
+GLib.KeyFile.load_from_dirs   a vector of filenames - bytes resolved against PHP's working directory, not the UTF-8 text a string vector is checked as; load_from_file() with the path found
+Gio.OutputStream.writev   an array of GOutputVector structs pointing at buffers; write() and write_bytes() take one buffer
+Gio.OutputStream.writev_all   as writev()
+Gio.OutputStream.writev_async   as writev(), as method and as vfunc
+Gio.OutputStream.writev_all_async   as writev()
+Gio.Icon.to_tokens   the vfunc fills a GPtrArray the caller allocated: the serialisation hook of GIO's own icons
+Gio.TlsCertificate.property:dns-names   a GPtrArray of GBytes; get_dns_names() answers the same
+Gio.TlsCertificate.property:ip-addresses   a GPtrArray of GInetAddress, a class that is not bound
+Gdk.ContentProvider.new_union   GIR calls the array transfer full, but GDK copies it and keeps the elements' references: neither ownership rule of the generator fits
+Gdk.TextureDownloader.download_into   writes into a buffer the caller sized from the texture's format and stride; download_bytes() answers with the bytes
+Gtk.IconTheme.set_search_path   a vector of filenames, as GLib.KeyFile.load_from_dirs; add_search_path() adds one directory
+Gtk.DropTarget.property:value   a GValue of whatever type the drop carries; get_value() converts it
+Gtk.Snapshot.append_linear_gradient   an array of GskColorStop structs; append_node() with a GskLinearGradientNode draws the same
+Gtk.Snapshot.append_repeating_linear_gradient   as append_linear_gradient(), with a GskRepeatingLinearGradientNode
+Gtk.Snapshot.append_radial_gradient   as append_linear_gradient(), with a GskRadialGradientNode
+Gtk.Snapshot.append_repeating_radial_gradient   as append_linear_gradient(), with a GskRepeatingRadialGradientNode
+Gtk.Snapshot.append_conic_gradient   as append_linear_gradient(), with a GskConicGradientNode
+Gtk.Snapshot.push_shadow   an array of GskShadow structs; a GskShadowNode around the child node draws the same
+JavaScriptCore.Value.new_array_from_garray   a GPtrArray of values; evaluate an array literal, or fill one with object_set_property_at_index()
+Pango.Font.descriptions_free   frees the C array pango_font_map_list_families() style calls hand out: the binding releases what it converts
+Pango.GlyphString.get_logical_widths   fills an array the caller sized from the text's length
+Soup.MessageHeaders.get_content_type   a string return beside an out parameter, a shape the generator does not pair; get_one('Content-Type') has the header
+Soup.MessageHeaders.set_content_type   libsoup writes type and parameters into the header without the line-break check replace() has: a value with CR LF would inject a header line; replace('Content-Type', ...)
+Soup.MessageHeaders.set_content_disposition   as set_content_type(); replace('Content-Disposition', ...)
+Gtk.Builder.value_from_string   parses whatever type the property has, so it needs every guard of the types behind it by hand: an unnamed shortcut action aborts the process (gtk_named_action_constructed), a trigger has no limit of alternatives, a texture needs a display; set the property from PHP instead
+Gtk.Builder.value_from_string_type   as value_from_string(); and the type names of enums and boxed records are not what the GType lookup takes

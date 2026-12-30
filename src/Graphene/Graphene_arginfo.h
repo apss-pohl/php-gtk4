@@ -1,5 +1,5 @@
 /* This is a generated file, edit the .stub.php file instead.
- * Stub hash: d057bd2fcd241f6c3f58353630265af40b797a6b */
+ * Stub hash: 0a479c67affda99faad316bfa8f9e981489af5e3 */
 
 ZEND_BEGIN_ARG_INFO_EX(arginfo_class_Gtk4_GrapheneMatrix___construct, 0, 0, 0)
 ZEND_END_ARG_INFO()
@@ -44,6 +44,10 @@ ZEND_BEGIN_ARG_WITH_RETURN_OBJ_INFO_EX(arginfo_class_Gtk4_GrapheneMatrix_init_fr
 	ZEND_ARG_TYPE_INFO(0, yy, IS_DOUBLE, 0)
 	ZEND_ARG_TYPE_INFO(0, x_0, IS_DOUBLE, 0)
 	ZEND_ARG_TYPE_INFO(0, y_0, IS_DOUBLE, 0)
+ZEND_END_ARG_INFO()
+
+ZEND_BEGIN_ARG_WITH_RETURN_OBJ_INFO_EX(arginfo_class_Gtk4_GrapheneMatrix_init_from_float, 0, 1, Gtk4\\GrapheneMatrix, 0)
+	ZEND_ARG_TYPE_INFO(0, v, IS_ARRAY, 0)
 ZEND_END_ARG_INFO()
 
 ZEND_BEGIN_ARG_WITH_RETURN_OBJ_INFO_EX(arginfo_class_Gtk4_GrapheneMatrix_init_from_matrix, 0, 1, Gtk4\\GrapheneMatrix, 0)
@@ -464,6 +468,10 @@ ZEND_BEGIN_ARG_WITH_RETURN_OBJ_INFO_EX(arginfo_class_Gtk4_GrapheneVec2_init, 0, 
 	ZEND_ARG_TYPE_INFO(0, y, IS_DOUBLE, 0)
 ZEND_END_ARG_INFO()
 
+ZEND_BEGIN_ARG_WITH_RETURN_OBJ_INFO_EX(arginfo_class_Gtk4_GrapheneVec2_init_from_float, 0, 1, Gtk4\\GrapheneVec2, 0)
+	ZEND_ARG_TYPE_INFO(0, src, IS_ARRAY, 0)
+ZEND_END_ARG_INFO()
+
 ZEND_BEGIN_ARG_WITH_RETURN_OBJ_INFO_EX(arginfo_class_Gtk4_GrapheneVec2_init_from_vec2, 0, 1, Gtk4\\GrapheneVec2, 0)
 	ZEND_ARG_OBJ_INFO(0, src, Gtk4\\GrapheneVec2, 0)
 ZEND_END_ARG_INFO()
@@ -549,6 +557,10 @@ ZEND_BEGIN_ARG_WITH_RETURN_OBJ_INFO_EX(arginfo_class_Gtk4_GrapheneVec3_init, 0, 
 	ZEND_ARG_TYPE_INFO(0, z, IS_DOUBLE, 0)
 ZEND_END_ARG_INFO()
 
+ZEND_BEGIN_ARG_WITH_RETURN_OBJ_INFO_EX(arginfo_class_Gtk4_GrapheneVec3_init_from_float, 0, 1, Gtk4\\GrapheneVec3, 0)
+	ZEND_ARG_TYPE_INFO(0, src, IS_ARRAY, 0)
+ZEND_END_ARG_INFO()
+
 ZEND_BEGIN_ARG_WITH_RETURN_OBJ_INFO_EX(arginfo_class_Gtk4_GrapheneVec3_init_from_vec3, 0, 1, Gtk4\\GrapheneVec3, 0)
 	ZEND_ARG_OBJ_INFO(0, src, Gtk4\\GrapheneVec3, 0)
 ZEND_END_ARG_INFO()
@@ -628,6 +640,10 @@ ZEND_BEGIN_ARG_WITH_RETURN_OBJ_INFO_EX(arginfo_class_Gtk4_GrapheneVec4_init, 0, 
 	ZEND_ARG_TYPE_INFO(0, w, IS_DOUBLE, 0)
 ZEND_END_ARG_INFO()
 
+ZEND_BEGIN_ARG_WITH_RETURN_OBJ_INFO_EX(arginfo_class_Gtk4_GrapheneVec4_init_from_float, 0, 1, Gtk4\\GrapheneVec4, 0)
+	ZEND_ARG_TYPE_INFO(0, src, IS_ARRAY, 0)
+ZEND_END_ARG_INFO()
+
 ZEND_BEGIN_ARG_WITH_RETURN_OBJ_INFO_EX(arginfo_class_Gtk4_GrapheneVec4_init_from_vec2, 0, 3, Gtk4\\GrapheneVec4, 0)
 	ZEND_ARG_OBJ_INFO(0, src, Gtk4\\GrapheneVec2, 0)
 	ZEND_ARG_TYPE_INFO(0, z, IS_DOUBLE, 0)
@@ -697,6 +713,7 @@ ZEND_METHOD(Gtk4_GrapheneMatrix, get_y_translation);
 ZEND_METHOD(Gtk4_GrapheneMatrix, get_z_scale);
 ZEND_METHOD(Gtk4_GrapheneMatrix, get_z_translation);
 ZEND_METHOD(Gtk4_GrapheneMatrix, init_from_2d);
+ZEND_METHOD(Gtk4_GrapheneMatrix, init_from_float);
 ZEND_METHOD(Gtk4_GrapheneMatrix, init_from_matrix);
 ZEND_METHOD(Gtk4_GrapheneMatrix, init_from_vec4);
 ZEND_METHOD(Gtk4_GrapheneMatrix, init_frustum);
@@ -810,6 +827,7 @@ ZEND_METHOD(Gtk4_GrapheneVec2, equal);
 ZEND_METHOD(Gtk4_GrapheneVec2, get_x);
 ZEND_METHOD(Gtk4_GrapheneVec2, get_y);
 ZEND_METHOD(Gtk4_GrapheneVec2, init);
+ZEND_METHOD(Gtk4_GrapheneVec2, init_from_float);
 ZEND_METHOD(Gtk4_GrapheneVec2, init_from_vec2);
 ZEND_METHOD(Gtk4_GrapheneVec2, interpolate);
 ZEND_METHOD(Gtk4_GrapheneVec2, length);
@@ -841,6 +859,7 @@ ZEND_METHOD(Gtk4_GrapheneVec3, get_xyzw);
 ZEND_METHOD(Gtk4_GrapheneVec3, get_y);
 ZEND_METHOD(Gtk4_GrapheneVec3, get_z);
 ZEND_METHOD(Gtk4_GrapheneVec3, init);
+ZEND_METHOD(Gtk4_GrapheneVec3, init_from_float);
 ZEND_METHOD(Gtk4_GrapheneVec3, init_from_vec3);
 ZEND_METHOD(Gtk4_GrapheneVec3, interpolate);
 ZEND_METHOD(Gtk4_GrapheneVec3, length);
@@ -870,6 +889,7 @@ ZEND_METHOD(Gtk4_GrapheneVec4, get_xyz);
 ZEND_METHOD(Gtk4_GrapheneVec4, get_y);
 ZEND_METHOD(Gtk4_GrapheneVec4, get_z);
 ZEND_METHOD(Gtk4_GrapheneVec4, init);
+ZEND_METHOD(Gtk4_GrapheneVec4, init_from_float);
 ZEND_METHOD(Gtk4_GrapheneVec4, init_from_vec2);
 ZEND_METHOD(Gtk4_GrapheneVec4, init_from_vec3);
 ZEND_METHOD(Gtk4_GrapheneVec4, init_from_vec4);
@@ -905,6 +925,7 @@ static const zend_function_entry class_Gtk4_GrapheneMatrix_methods[] = {
 	ZEND_ME(Gtk4_GrapheneMatrix, get_z_scale, arginfo_class_Gtk4_GrapheneMatrix_get_z_scale, ZEND_ACC_PUBLIC)
 	ZEND_ME(Gtk4_GrapheneMatrix, get_z_translation, arginfo_class_Gtk4_GrapheneMatrix_get_z_translation, ZEND_ACC_PUBLIC)
 	ZEND_ME(Gtk4_GrapheneMatrix, init_from_2d, arginfo_class_Gtk4_GrapheneMatrix_init_from_2d, ZEND_ACC_PUBLIC)
+	ZEND_ME(Gtk4_GrapheneMatrix, init_from_float, arginfo_class_Gtk4_GrapheneMatrix_init_from_float, ZEND_ACC_PUBLIC)
 	ZEND_ME(Gtk4_GrapheneMatrix, init_from_matrix, arginfo_class_Gtk4_GrapheneMatrix_init_from_matrix, ZEND_ACC_PUBLIC)
 	ZEND_ME(Gtk4_GrapheneMatrix, init_from_vec4, arginfo_class_Gtk4_GrapheneMatrix_init_from_vec4, ZEND_ACC_PUBLIC)
 	ZEND_ME(Gtk4_GrapheneMatrix, init_frustum, arginfo_class_Gtk4_GrapheneMatrix_init_frustum, ZEND_ACC_PUBLIC)
@@ -1038,6 +1059,7 @@ static const zend_function_entry class_Gtk4_GrapheneVec2_methods[] = {
 	ZEND_ME(Gtk4_GrapheneVec2, get_x, arginfo_class_Gtk4_GrapheneVec2_get_x, ZEND_ACC_PUBLIC)
 	ZEND_ME(Gtk4_GrapheneVec2, get_y, arginfo_class_Gtk4_GrapheneVec2_get_y, ZEND_ACC_PUBLIC)
 	ZEND_ME(Gtk4_GrapheneVec2, init, arginfo_class_Gtk4_GrapheneVec2_init, ZEND_ACC_PUBLIC)
+	ZEND_ME(Gtk4_GrapheneVec2, init_from_float, arginfo_class_Gtk4_GrapheneVec2_init_from_float, ZEND_ACC_PUBLIC)
 	ZEND_ME(Gtk4_GrapheneVec2, init_from_vec2, arginfo_class_Gtk4_GrapheneVec2_init_from_vec2, ZEND_ACC_PUBLIC)
 	ZEND_ME(Gtk4_GrapheneVec2, interpolate, arginfo_class_Gtk4_GrapheneVec2_interpolate, ZEND_ACC_PUBLIC)
 	ZEND_ME(Gtk4_GrapheneVec2, length, arginfo_class_Gtk4_GrapheneVec2_length, ZEND_ACC_PUBLIC)
@@ -1073,6 +1095,7 @@ static const zend_function_entry class_Gtk4_GrapheneVec3_methods[] = {
 	ZEND_ME(Gtk4_GrapheneVec3, get_y, arginfo_class_Gtk4_GrapheneVec3_get_y, ZEND_ACC_PUBLIC)
 	ZEND_ME(Gtk4_GrapheneVec3, get_z, arginfo_class_Gtk4_GrapheneVec3_get_z, ZEND_ACC_PUBLIC)
 	ZEND_ME(Gtk4_GrapheneVec3, init, arginfo_class_Gtk4_GrapheneVec3_init, ZEND_ACC_PUBLIC)
+	ZEND_ME(Gtk4_GrapheneVec3, init_from_float, arginfo_class_Gtk4_GrapheneVec3_init_from_float, ZEND_ACC_PUBLIC)
 	ZEND_ME(Gtk4_GrapheneVec3, init_from_vec3, arginfo_class_Gtk4_GrapheneVec3_init_from_vec3, ZEND_ACC_PUBLIC)
 	ZEND_ME(Gtk4_GrapheneVec3, interpolate, arginfo_class_Gtk4_GrapheneVec3_interpolate, ZEND_ACC_PUBLIC)
 	ZEND_ME(Gtk4_GrapheneVec3, length, arginfo_class_Gtk4_GrapheneVec3_length, ZEND_ACC_PUBLIC)
@@ -1106,6 +1129,7 @@ static const zend_function_entry class_Gtk4_GrapheneVec4_methods[] = {
 	ZEND_ME(Gtk4_GrapheneVec4, get_y, arginfo_class_Gtk4_GrapheneVec4_get_y, ZEND_ACC_PUBLIC)
 	ZEND_ME(Gtk4_GrapheneVec4, get_z, arginfo_class_Gtk4_GrapheneVec4_get_z, ZEND_ACC_PUBLIC)
 	ZEND_ME(Gtk4_GrapheneVec4, init, arginfo_class_Gtk4_GrapheneVec4_init, ZEND_ACC_PUBLIC)
+	ZEND_ME(Gtk4_GrapheneVec4, init_from_float, arginfo_class_Gtk4_GrapheneVec4_init_from_float, ZEND_ACC_PUBLIC)
 	ZEND_ME(Gtk4_GrapheneVec4, init_from_vec2, arginfo_class_Gtk4_GrapheneVec4_init_from_vec2, ZEND_ACC_PUBLIC)
 	ZEND_ME(Gtk4_GrapheneVec4, init_from_vec3, arginfo_class_Gtk4_GrapheneVec4_init_from_vec3, ZEND_ACC_PUBLIC)
 	ZEND_ME(Gtk4_GrapheneVec4, init_from_vec4, arginfo_class_Gtk4_GrapheneVec4_init_from_vec4, ZEND_ACC_PUBLIC)

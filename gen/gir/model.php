@@ -24,6 +24,8 @@ final class Type
         public ?Type $element = null,
         public bool $zeroTerminated = true,
         public ?int $lengthParam = null,
+        public ?int $fixedSize = null,   // <array fixed-size>: a C array of exactly that many elements
+        public ?Type $value = null,      // a GLib.HashTable's value type; $element is its key type
     ) {}
 }
 

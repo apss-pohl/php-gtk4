@@ -14,6 +14,15 @@ versions follow [SemVer](https://semver.org/). The version lives in `VERSION` at
   and `end_preview()` finishes the operation (`examples/GtkPrintOperationPreview.php`). The three methods are
   a `LogicException` outside such a preview, and `GObject::emit()` refuses `preview`, `ready` and
   `got-page-size`.
+- Members the generator could not shape before: `GOutputStream::write()` and `write_all()` and
+  `GTlsCertificate::new_from_pkcs12()` take their bytes as a string;
+  `GrapheneVec2`/`Vec3`/`Vec4::init_from_float()` and `GrapheneMatrix::init_from_float()` take a list of
+  exactly as many floats as the type has;
+  `SoupMessageHeaders::get_content_disposition()` answers with the header's parameters as an array of
+  name => value; `WebKitCookieManager::replace_cookies()` and
+  `WebKitWebContext::initialize_notification_permissions()` take lists of cookies and origins;
+  `WebKitFormSubmissionRequest::list_text_fields()` and `WebKitInputMethodContext::get_preedit()` answer
+  with lists.
 
 ### Fixed
 

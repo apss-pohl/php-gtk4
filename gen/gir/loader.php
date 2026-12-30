@@ -274,12 +274,18 @@ final class Gir
                     $el,
                     $t->getAttribute('zero-terminated') !== '0',
                     $t->hasAttribute('length') ? (int) $t->getAttribute('length') : null,
+                    $t->hasAttribute('fixed-size') ? (int) $t->getAttribute('fixed-size') : null,
                 );
             }
             $name = $t->getAttribute('name');
             $el = null;
+            $value = null;
             if (in_array($name, ['GLib.List', 'GLib.SList', 'GLib.PtrArray', 'GLib.HashTable'], true)) {
                 $el = self::type($x, $ns, $t);
+                $second = self::query($x, 'g:type', $t)->item(1);
+                if ($name === 'GLib.HashTable' && $second instanceof \DOMElement) {
+                    $value = new Type($second->getAttribute('name'), $second->getAttributeNS(NS_C, 'type') ?: null);
+                }
             }
             // GType too: GIR spells it bare in every namespace, and qualified it read Gtk.GType, Gdk.GType, ...
             $builtin = in_array($name, ['none', 'utf8', 'filename', 'gpointer', 'gconstpointer', 'GType'], true)
@@ -293,7 +299,7 @@ final class Gir
             if ($alias !== null) {
                 return new Type($alias->name, $t->getAttributeNS(NS_C, 'type') ?: $alias->ctype, false, $el);
             }
-            return new Type($qualified, $t->getAttributeNS(NS_C, 'type') ?: null, false, $el);
+            return new Type($qualified, $t->getAttributeNS(NS_C, 'type') ?: null, false, $el, value: $value);
         }
         return null;
     }

@@ -385,6 +385,73 @@ ZEND_METHOD(Gtk4_WebKitCookieManager, get_cookies_finish) {
   glist_to_php(phpgtk_list, SOUP_TYPE_COOKIE, Transfer::Full, return_value);
 }
 
+namespace {
+// AsyncReadyCallback trampoline for WebKitCookieManager::replace_cookies(): wraps the C arguments,
+// invokes the PHP callable once and releases it (async scope).
+void cb_replace_cookies_callback(GObject *source_object, GAsyncResult *res, gpointer data) {
+  auto *cb = static_cast<Callback *>(data);
+  std::array<zval, 2> args{};
+  zval *argv = args.data();
+  wrap(source_object != nullptr ? G_OBJECT(source_object) : nullptr, &argv[0]);
+  wrap(res != nullptr ? G_OBJECT(res) : nullptr, &argv[1]);
+  zval ret;
+  callback_invoke(cb, 2, argv, &ret);
+  if (!Z_ISUNDEF(ret)) zval_ptr_dtor(&ret);
+  for (zval &arg : args) zval_ptr_dtor(&arg);
+  callback_free(cb);
+  callback_drain();
+}
+}  // namespace
+
+/**
+ * Gtk4\WebKitCookieManager::replace_cookies(array $cookies, ?GCancellable $cancellable, ?callable
+ * $callback): void
+ *
+ * Asynchronously replace all cookies in $cookie_manager with the given list of $cookies.
+ */
+ZEND_METHOD(Gtk4_WebKitCookieManager, replace_cookies) {
+  zval *cookies;
+  zval *cancellable = nullptr;
+  zend_fcall_info fci_callback = empty_fcall_info;
+  zend_fcall_info_cache fcc_callback = empty_fcall_info_cache;
+  ZEND_PARSE_PARAMETERS_START(3, 3)
+  Z_PARAM_ARRAY(cookies)
+  Z_PARAM_OBJECT_OF_CLASS_OR_NULL(cancellable, class_for_gtype(G_TYPE_CANCELLABLE))
+  Z_PARAM_FUNC_OR_NULL(fci_callback, fcc_callback)
+  ZEND_PARSE_PARAMETERS_END();
+  WebKitCookieManager *self = PHPGTK_SELF(WebKitCookieManager, WEBKIT_TYPE_COOKIE_MANAGER);
+  gsize cookies_n = 0;
+  gpointer *cookies_v = handle_array_from_php(cookies, SOUP_TYPE_COOKIE, &cookies_n, 1);
+  if (cookies_v == nullptr) RETURN_THROWS();
+  GList *cookies_l = nullptr;
+  for (gsize i = cookies_n; i > 0; i--) cookies_l = g_list_prepend(cookies_l, cookies_v[i - 1]);
+  GObject *cancellable_o = nullptr;
+  if (cancellable != nullptr) {
+    cancellable_o = unwrap(cancellable, G_TYPE_CANCELLABLE);
+    if (cancellable_o == nullptr) {
+      g_list_free(cookies_l);
+      g_free(static_cast<gpointer>(cookies_v));
+      RETURN_THROWS();
+    }
+  }
+  const bool precondition_0 = zend_hash_num_elements(Z_ARRVAL_P(cookies)) > 0;
+  if (!precondition_0) {
+    g_list_free(cookies_l);
+    g_free(static_cast<gpointer>(cookies_v));
+    zend_argument_value_error(1, "must hold at least one cookie");
+    RETURN_THROWS();
+  }
+  Callback *cb_callback =
+      ZEND_FCI_INITIALIZED(fci_callback)
+          ? callback_new(&fci_callback.function_name, "WebKitCookieManager::replace_cookies")
+          : nullptr;
+  webkit_cookie_manager_replace_cookies(
+      self, cookies_l, cancellable_o != nullptr ? G_CANCELLABLE(cancellable_o) : nullptr,
+      cb_callback != nullptr ? cb_replace_cookies_callback : nullptr, cb_callback);
+  g_list_free(cookies_l);
+  g_free(static_cast<gpointer>(cookies_v));
+}
+
 /**
  * Gtk4\WebKitCookieManager::replace_cookies_finish(GAsyncResult $result): bool
  *

@@ -681,8 +681,9 @@ final class TypeMap
                 }
             }
             $trailingNullable = $p->nullable && !$requiredFollows;
+            // the PHP position: a hidden slot (an array's length) is no argument of its own
+            $visibleSoFar = count(array_filter($ins, fn(ParamPlan $x): bool => !$x->hidden));
             if (($this->gir->types[$p->type->name] ?? null)?->kind === 'callback' && $p->closure !== null) {
-                $visibleSoFar = count(array_filter($ins, fn(ParamPlan $x): bool => !$x->hidden));
                 $cb = $this->callbackParam($n, $f, $p, $visibleSoFar + 1, $trailingNullable && $f->kind !== 'method');
                 if ($cb === null) {
                     return "callback parameter {$p->name}";
@@ -694,10 +695,13 @@ final class TypeMap
                 $ins[] = $cb->at($i);
                 continue;
             }
+            if (self::isByteArray($p) && array_any($f->params, static fn(Param $q): bool => $q->scope === 'async')) {
+                return "parameter `{$p->name}`: bytes the operation reads after the call returned";
+            }
             $m = $this->inParam(
                 $p,
                 $trailingNullable && $f->kind !== 'method',
-                count($ins) + 1,
+                $visibleSoFar + 1,
                 $f->cid,
                 $f->kind === 'method' && isWidget($this->gir, $n),
             );
@@ -705,7 +709,7 @@ final class TypeMap
                 return "parameter `{$p->name}` of type {$p->type->name}" . ($p->type->isArray ? ' (C array)' : '');
             }
             if ($p->type->name === 'Gtk.TextIter' && $f->kind === 'method') {
-                $m = $this->iterOfBuffer($m, $n, $f->cid, count($ins) + 1);
+                $m = $this->iterOfBuffer($m, $n, $f->cid, $visibleSoFar + 1);
             }
             // A GVariant (`mixed`, null for "none") defaults to null where PHP allows it: as the
             // last parameter, or followed only by parameters that get a default themselves - a
@@ -799,6 +803,21 @@ final class TypeMap
                     "  ZVAL_STRING($z, $name);", '}', ...($p->transfer === 'full' ? ["g_free($name);"] : [])],
             );
         }
+        if (in_array($t->name, ['GLib.List', 'GLib.SList', 'GLib.PtrArray'], true)) {
+            return $this->outList($p);
+        }
+        if (self::isStringTable($t)) {
+            $transfer = $p->transfer === 'none' ? 'None' : 'Full';
+            return new OutPlan(
+                $name,
+                'GHashTable *',
+                'nullptr',
+                'list',
+                'array',
+                fn(string $z) => ["string_table_to_php($name, Transfer::$transfer, $z);"],
+                [Header::Collections],
+            );
+        }
         $node = $this->gir->types[$t->name] ?? null;
         if ($node === null || $t->isArray) {
             return null;
@@ -843,6 +862,43 @@ final class TypeMap
             );
         }
         return null;
+    }
+
+    /**
+     * A GList, GSList or GPtrArray the callee hands out through an out parameter: a PHP list,
+     * converted and released like a list return (retList()). Null when the element type is out
+     * of reach.
+     */
+    private function outList(Param $p): ?OutPlan
+    {
+        $t = $p->type;
+        $name = $p->name;
+        $el = $t->element;
+        $elNode = $el !== null ? ($this->gir->types[$el->name] ?? null) : null;
+        if ($el === null || $this->phpType($el, false) === null) {
+            return null;
+        }
+        $elType = $el->name === 'utf8' ? 'G_TYPE_STRING' : ($elNode !== null ? macroParts($this->gir, $elNode)[0] : null);
+        if ($elType === null) {
+            return null;
+        }
+        [$fn, $ctype] = match ($t->name) {
+            'GLib.List' => ['glist_to_php', 'GList'],
+            'GLib.SList' => ['gslist_to_php', 'GSList'],
+            default => ['gptrarray_to_php', 'GPtrArray'],
+        };
+        $transfer = match ($p->transfer) {
+            'full' => 'Full', 'container' => 'Container', default => 'None'
+        };
+        return new OutPlan(
+            $name,
+            "$ctype *",
+            'nullptr',
+            'list',
+            'array',
+            fn(string $z) => ["$fn($name, $elType, Transfer::$transfer, $z);"],
+            [Header::Collections, ...($elNode !== null ? $this->macroNeeds($elNode) : [])],
+        );
     }
 
     /**
@@ -980,7 +1036,8 @@ final class TypeMap
         if (self::isStrv($t) || ($t->isArray && $t->element?->name === 'utf8')) {
             return $this->inStrv($p, $default);
         }
-        $array = $this->inScalarArray($p, $default, $argNum) ?? $this->inHandleList($p, $default, $argNum);
+        $array = $this->inByteArray($p, $default) ?? $this->inScalarArray($p, $default, $argNum)
+            ?? $this->inHandleList($p, $default, $argNum);
         if ($array !== null) {
             return $array;
         }
@@ -1013,7 +1070,9 @@ final class TypeMap
         return new ParamPlan(
             phpName: $name,
             carg: "static_cast<{$fnode->ctype} *>({$name}_f)",
-            phpType: ($nullable ? '?' : '') . phpClass($fnode),
+            // the GType is called GParam, the PHP class GParamSpec (as a return type has it)
+            phpType: ($nullable ? '?' : '')
+                . ($p->type->name === 'GObject.ParamSpec' ? 'GParamSpec' : phpClass($fnode)),
             default: $default,
             decl: "zval *$name" . ($nullable ? ' = nullptr' : '') . ';',
             zpp: 'Z_PARAM_OBJECT_OF_CLASS' . ($nullable ? '_OR_NULL' : '')
@@ -1224,6 +1283,12 @@ final class TypeMap
         );
     }
 
+    /** Whether $t is a GHashTable from strings to strings (a header's parameters). */
+    private static function isStringTable(Type $t): bool
+    {
+        return $t->name === 'GLib.HashTable' && $t->element?->name === 'utf8' && $t->value?->name === 'utf8';
+    }
+
     /**
      * A GFile is a path or a URI and nothing else a PHP program can use: it is mapped to a
      * string, like GBytes and GVariant are mapped to values (docs/DESIGN.md). The GIO file
@@ -1279,16 +1344,50 @@ final class TypeMap
         );
     }
 
+    /** Whether $p is bytes beside their length which the callee only reads: a PHP string. */
+    private static function isByteArray(Param $p): bool
+    {
+        $t = $p->type;
+        return $t->isArray && $t->lengthParam !== null && $t->element?->name === 'guint8'
+            && $p->direction === 'in' && $p->transfer === 'none';
+    }
+
     /**
-     * An array of scalars beside its length (g_key_file_set_integer_list()): one PHP list,
-     * converted element by element into a C array the callee reads and we free. Null for any
-     * other array (or not an array at all).
+     * Bytes beside their length (g_output_stream_write(buffer, count)): one PHP string, passed
+     * as it is - the callee reads it during the call (mapParams() refuses the asynchronous
+     * ones, which read it later). Null for anything else.
+     */
+    private function inByteArray(Param $p, ?string $default): ?ParamPlan
+    {
+        if (!self::isByteArray($p)) {
+            return null;
+        }
+        $name = $p->name;
+        $nullable = $p->nullable;
+        $data = "reinterpret_cast<const guint8 *>(ZSTR_VAL($name))";
+        return new ParamPlan(
+            phpName: $name,
+            carg: $nullable ? "$name != nullptr ? $data : nullptr" : $data,
+            phpType: ($nullable ? '?' : '') . 'string',
+            default: $default,
+            decl: "zend_string *$name" . ($nullable ? ' = nullptr' : '') . ';',
+            zpp: 'Z_PARAM_STR' . ($nullable ? '_OR_NULL' : '') . "($name)",
+            pre: ["const gsize {$name}_n = " . ($nullable ? "$name != nullptr ? ZSTR_LEN($name) : 0;" : "ZSTR_LEN($name);")],
+        );
+    }
+
+    /**
+     * An array of scalars beside its length (g_key_file_set_integer_list()) or of a fixed size
+     * (graphene_vec3_init_from_float()): one PHP list, converted element by element into a C
+     * array the callee reads and we free. A fixed size is the list's exact count (a ValueError
+     * otherwise: the callee reads that many). Null for any other array (or not an array at all).
      */
     private function inScalarArray(Param $p, ?string $default, int $argNum): ?ParamPlan
     {
         $t = $p->type;
         $name = $p->name;
-        $arrayFrom = $t->isArray && $t->lengthParam !== null ? match ($t->element?->name) {
+        $sized = $t->isArray && ($t->lengthParam !== null || $t->fixedSize !== null);
+        $arrayFrom = $sized ? match ($t->element?->name) {
             'gboolean' => ['gboolean', 'bool_array_from_php'],
             'gdouble', 'gfloat' => ['gdouble', 'double_array_from_php'],
             'gint', 'gint32', 'guint', 'guint32' => ['gint', 'int_array_from_php'],
@@ -1299,17 +1398,37 @@ final class TypeMap
             return null;
         }
         [$ctype, $from] = $arrayFrom;
+        $pre = ["gsize {$name}_n = 0;",
+            "$ctype *{$name}_v = $from($name, &{$name}_n, $argNum);",
+            new Refusal("{$name}_v == nullptr")];
+        $post = ["g_free({$name}_v);"];
+        $carg = "{$name}_v";
+        if ($t->element?->name === 'gfloat') {  // the list is read as doubles: narrowed like a float parameter
+            array_push(
+                $pre,
+                "float *{$name}_f = g_new(float, {$name}_n + 1);",
+                "for (gsize i = 0; i < {$name}_n; i++) {$name}_f[i] = static_cast<float>({$name}_v[i]);",
+            );
+            $post[] = "g_free({$name}_f);";
+            $carg = "{$name}_f";
+        }
+        if ($t->fixedSize !== null) {
+            $pre[] = new Refusal(
+                "{$name}_n != {$t->fixedSize}",
+                ["zend_argument_value_error($argNum, \"must have exactly {$t->fixedSize} elements, %zu given\", "
+                    . "static_cast<size_t>({$name}_n));"],
+                releasesCleanup: true,
+            );
+        }
         return new ParamPlan(
             phpName: $name,
-            carg: "{$name}_v",
+            carg: $carg,
             phpType: 'array',
             default: $default,
             decl: "zval *$name;",
             zpp: "Z_PARAM_ARRAY($name)",
-            pre: ["gsize {$name}_n = 0;",
-                "$ctype *{$name}_v = $from($name, &{$name}_n, $argNum);",
-                new Refusal("{$name}_v == nullptr")],
-            post: ["g_free({$name}_v);"],
+            pre: $pre,
+            post: $post,
             needs: [Header::Collections, ...($ctype === 'GType' ? [Header::Marshal] : [])],
         );
     }
@@ -1332,7 +1451,9 @@ final class TypeMap
             return null;
         }
         $fundamental = $this->fundamentalOf($node->qname()) !== null;
-        if (!$fundamental && !in_array($node->kind, ['class', 'interface'], true)) {
+        // only in a GList, which holds pointers: a C array of records holds the structs themselves
+        $boxed = $glist && $node->kind === 'record' && $node->gtypeName !== null;
+        if (!$fundamental && !$boxed && !in_array($node->kind, ['class', 'interface'], true)) {
             return null;
         }
         $macro = $fundamental ? $this->typeMacroOf($node) : macroParts($this->gir, $node)[0];

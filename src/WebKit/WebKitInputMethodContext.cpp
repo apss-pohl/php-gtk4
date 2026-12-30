@@ -4,6 +4,7 @@
 #include <webkit/webkit.h>
 #include "core/object.h"
 #include "core/enums.h"
+#include "core/collections.h"
 #include "core/fundamental.h"
 #include "core/subtype.h"
 #include "core/error.h"
@@ -72,6 +73,42 @@ ZEND_METHOD(Gtk4_WebKitInputMethodContext, get_input_purpose) {
       PHPGTK_SELF(WebKitInputMethodContext, WEBKIT_TYPE_INPUT_METHOD_CONTEXT);
   enum_to_php(WEBKIT_TYPE_INPUT_PURPOSE, webkit_input_method_context_get_input_purpose(self),
               return_value);
+}
+
+/**
+ * Gtk4\WebKitInputMethodContext::get_preedit(): array
+ *
+ * Get the pre-edit string and a list of WebKitInputMethodUnderline.
+ */
+ZEND_METHOD(Gtk4_WebKitInputMethodContext, get_preedit) {
+  ZEND_PARSE_PARAMETERS_NONE();
+  WebKitInputMethodContext *self =
+      PHPGTK_SELF(WebKitInputMethodContext, WEBKIT_TYPE_INPUT_METHOD_CONTEXT);
+  char *text = nullptr;
+  GList *underlines = nullptr;
+  guint cursor_offset = 0;
+  webkit_input_method_context_get_preedit(self, &text, &underlines, &cursor_offset);
+  array_init_size(return_value, 3);
+  {
+    zval item;
+    if (text == nullptr) {
+      ZVAL_NULL(&item);
+    } else {
+      ZVAL_STRING(&item, text);
+    }
+    g_free(text);
+    add_next_index_zval(return_value, &item);
+  }
+  {
+    zval item;
+    glist_to_php(underlines, WEBKIT_TYPE_INPUT_METHOD_UNDERLINE, Transfer::Full, &item);
+    add_next_index_zval(return_value, &item);
+  }
+  {
+    zval item;
+    ZVAL_LONG(&item, static_cast<zend_long>(cursor_offset));
+    add_next_index_zval(return_value, &item);
+  }
 }
 
 /**

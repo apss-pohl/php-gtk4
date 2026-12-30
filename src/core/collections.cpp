@@ -128,8 +128,9 @@ gpointer *handle_array_from_php(zval *value, GType type, gsize *n, uint32_t arg)
   // NOLINTNEXTLINE(readability-math-missing-parentheses) inside ZEND_HASH_FOREACH_VAL
   ZEND_HASH_FOREACH_VAL(ht, item) {
     ZVAL_DEREF(item);  // after foreach (... as &$x), an element is a reference
-    gpointer instance =
-        object ? static_cast<gpointer>(unwrap(item, type)) : unwrap_fundamental(item, type);
+    gpointer instance = object                  ? static_cast<gpointer>(unwrap(item, type))
+                        : G_TYPE_IS_BOXED(type) ? unwrap_boxed(item, type)
+                                                : unwrap_fundamental(item, type);
     if (instance == nullptr) {
       g_free(static_cast<gpointer>(out));
       // the wrong kind of element, said of the argument; a dead handle's Error stays
@@ -283,6 +284,25 @@ char **strv_from_php(zval *value) {
   char **strv = g_strv_builder_end(builder);
   g_strv_builder_unref(builder);
   return strv;
+}
+
+// GHashTable of strings -> PHP array (collections.h).
+void string_table_to_php(GHashTable *table, Transfer transfer, zval *rv) {
+  array_init(rv);
+  if (table == nullptr) return;
+  GHashTableIter iter;
+  gpointer key = nullptr;
+  gpointer item = nullptr;
+  g_hash_table_iter_init(&iter, table);
+  while (g_hash_table_iter_next(&iter, &key, &item) != FALSE) {
+    const char *name = static_cast<const char *>(key);
+    if (item == nullptr) {
+      add_assoc_null(rv, name);
+    } else {
+      add_assoc_string(rv, name, static_cast<const char *>(item));
+    }
+  }
+  if (transfer != Transfer::None) g_hash_table_unref(table);
 }
 
 }  // namespace phpgtk

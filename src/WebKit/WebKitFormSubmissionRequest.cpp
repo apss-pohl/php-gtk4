@@ -3,6 +3,7 @@
 #include "php_gtk4.h"
 #include <webkit/webkit.h>
 #include "core/object.h"
+#include "core/collections.h"
 
 using namespace phpgtk;
 
@@ -14,6 +15,32 @@ using namespace phpgtk;
 ZEND_METHOD(Gtk4_WebKitFormSubmissionRequest, __construct) {
   // Private: never called (object_init_ex() in wrap() skips constructors).
   ZEND_PARSE_PARAMETERS_NONE();
+}
+
+/**
+ * Gtk4\WebKitFormSubmissionRequest::list_text_fields(): ?array
+ *
+ * Get lists of the text fields contained in the form associated to $request.
+ */
+ZEND_METHOD(Gtk4_WebKitFormSubmissionRequest, list_text_fields) {
+  ZEND_PARSE_PARAMETERS_NONE();
+  WebKitFormSubmissionRequest *self =
+      PHPGTK_SELF(WebKitFormSubmissionRequest, WEBKIT_TYPE_FORM_SUBMISSION_REQUEST);
+  GPtrArray *field_names = nullptr;
+  GPtrArray *field_values = nullptr;
+  if (!webkit_form_submission_request_list_text_fields(self, &field_names, &field_values))
+    RETURN_NULL();
+  array_init_size(return_value, 2);
+  {
+    zval item;
+    gptrarray_to_php(field_names, G_TYPE_STRING, Transfer::None, &item);
+    add_next_index_zval(return_value, &item);
+  }
+  {
+    zval item;
+    gptrarray_to_php(field_values, G_TYPE_STRING, Transfer::None, &item);
+    add_next_index_zval(return_value, &item);
+  }
 }
 
 /**

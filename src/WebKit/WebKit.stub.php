@@ -501,6 +501,9 @@ final class WebKitCookieManager extends GObject
      */
     public function get_cookies_finish(GAsyncResult $result): array {}
 
+    /** Asynchronously replace all cookies in $cookie_manager with the given list of $cookies. */
+    public function replace_cookies(array $cookies, ?GCancellable $cancellable, ?callable $callback): void {}
+
     /** Finish an asynchronous operation started with webkit_cookie_manager_replace_cookies(). */
     public function replace_cookies_finish(GAsyncResult $result): bool {}
 
@@ -887,6 +890,13 @@ final class WebKitFormSubmissionRequest extends GObject
     /** WebKitFormSubmissionRequest has no constructor in GTK: instances come from GTK, never from `new`. */
     private function __construct() {}
 
+    /**
+     * Get lists of the text fields contained in the form associated to $request.
+     *
+     * @return array{array, array}|null
+     */
+    public function list_text_fields(): ?array {}
+
     /** Continue the form submission. */
     public function submit(): void {}
 }
@@ -1116,6 +1126,13 @@ class WebKitInputMethodContext extends GObject
 
     /** Get the value of the #WebKitInputMethodContext:input-purpose property. */
     public function get_input_purpose(): WebKitInputPurpose {}
+
+    /**
+     * Get the pre-edit string and a list of WebKitInputMethodUnderline.
+     *
+     * @return array{?string, array, int}
+     */
+    public function get_preedit(): array {}
 
     /** Notify $context that cursor area changed in input associated. */
     public function notify_cursor_area(int $x, int $y, int $width, int $height): void {}
@@ -2871,6 +2888,9 @@ final class WebKitWebContext extends GObject
 
     /** Get the #WebKitWebContext:time-zone-override property. */
     public function get_time_zone_override(): string {}
+
+    /** Sets initial desktop notification permissions for the $context. */
+    public function initialize_notification_permissions(array $allowed_origins, array $disallowed_origins): void {}
 
     /** Get whether automation is allowed in $context. */
     public function is_automation_allowed(): bool {}

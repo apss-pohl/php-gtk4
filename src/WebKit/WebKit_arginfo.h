@@ -1,5 +1,5 @@
 /* This is a generated file, edit the .stub.php file instead.
- * Stub hash: 3ebd23542d0d2c17815a981646cfb1f8a7073b9f */
+ * Stub hash: f37a2dc56846c7796f333007b947d1ef9a29dfd4 */
 
 ZEND_BEGIN_ARG_INFO_EX(arginfo_class_Gtk4_WebKitApplicationInfo___construct, 0, 0, 0)
 ZEND_END_ARG_INFO()
@@ -260,6 +260,12 @@ ZEND_END_ARG_INFO()
 
 #define arginfo_class_Gtk4_WebKitCookieManager_get_cookies_finish arginfo_class_Gtk4_WebKitCookieManager_get_all_cookies_finish
 
+ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_class_Gtk4_WebKitCookieManager_replace_cookies, 0, 3, IS_VOID, 0)
+	ZEND_ARG_TYPE_INFO(0, cookies, IS_ARRAY, 0)
+	ZEND_ARG_OBJ_INFO(0, cancellable, Gtk4\\GCancellable, 1)
+	ZEND_ARG_TYPE_INFO(0, callback, IS_CALLABLE, 1)
+ZEND_END_ARG_INFO()
+
 #define arginfo_class_Gtk4_WebKitCookieManager_replace_cookies_finish arginfo_class_Gtk4_WebKitCookieManager_add_cookie_finish
 
 ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_class_Gtk4_WebKitCookieManager_set_accept_policy, 0, 1, IS_VOID, 0)
@@ -436,6 +442,8 @@ ZEND_END_ARG_INFO()
 
 #define arginfo_class_Gtk4_WebKitFormSubmissionRequest___construct arginfo_class_Gtk4_WebKitApplicationInfo___construct
 
+#define arginfo_class_Gtk4_WebKitFormSubmissionRequest_list_text_fields arginfo_class_Gtk4_WebKitContextMenu_get_position
+
 #define arginfo_class_Gtk4_WebKitFormSubmissionRequest_submit arginfo_class_Gtk4_WebKitAuthenticationRequest_cancel
 
 #define arginfo_class_Gtk4_WebKitGeolocationManager___construct arginfo_class_Gtk4_WebKitApplicationInfo___construct
@@ -533,6 +541,8 @@ ZEND_END_ARG_INFO()
 
 ZEND_BEGIN_ARG_WITH_RETURN_OBJ_INFO_EX(arginfo_class_Gtk4_WebKitInputMethodContext_get_input_purpose, 0, 0, Gtk4\\WebKitInputPurpose, 0)
 ZEND_END_ARG_INFO()
+
+#define arginfo_class_Gtk4_WebKitInputMethodContext_get_preedit arginfo_class_Gtk4_WebKitApplicationInfo_get_version
 
 ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_class_Gtk4_WebKitInputMethodContext_notify_cursor_area, 0, 4, IS_VOID, 0)
 	ZEND_ARG_TYPE_INFO(0, x, IS_LONG, 0)
@@ -1462,6 +1472,11 @@ ZEND_END_ARG_INFO()
 
 #define arginfo_class_Gtk4_WebKitWebContext_get_time_zone_override arginfo_class_Gtk4_WebKitApplicationInfo_get_name
 
+ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_class_Gtk4_WebKitWebContext_initialize_notification_permissions, 0, 2, IS_VOID, 0)
+	ZEND_ARG_TYPE_INFO(0, allowed_origins, IS_ARRAY, 0)
+	ZEND_ARG_TYPE_INFO(0, disallowed_origins, IS_ARRAY, 0)
+ZEND_END_ARG_INFO()
+
 #define arginfo_class_Gtk4_WebKitWebContext_is_automation_allowed arginfo_class_Gtk4_WebKitAuthenticationRequest_can_save_credentials
 
 ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_class_Gtk4_WebKitWebContext_send_message_to_all_extensions, 0, 1, IS_VOID, 0)
@@ -2190,6 +2205,7 @@ ZEND_METHOD(Gtk4_WebKitCookieManager, get_all_cookies);
 ZEND_METHOD(Gtk4_WebKitCookieManager, get_all_cookies_finish);
 ZEND_METHOD(Gtk4_WebKitCookieManager, get_cookies);
 ZEND_METHOD(Gtk4_WebKitCookieManager, get_cookies_finish);
+ZEND_METHOD(Gtk4_WebKitCookieManager, replace_cookies);
 ZEND_METHOD(Gtk4_WebKitCookieManager, replace_cookies_finish);
 ZEND_METHOD(Gtk4_WebKitCookieManager, set_accept_policy);
 ZEND_METHOD(Gtk4_WebKitCookieManager, set_persistent_storage);
@@ -2254,6 +2270,7 @@ ZEND_METHOD(Gtk4_WebKitFindController, search_finish);
 ZEND_METHOD(Gtk4_WebKitFindController, search_next);
 ZEND_METHOD(Gtk4_WebKitFindController, search_previous);
 ZEND_METHOD(Gtk4_WebKitFormSubmissionRequest, __construct);
+ZEND_METHOD(Gtk4_WebKitFormSubmissionRequest, list_text_fields);
 ZEND_METHOD(Gtk4_WebKitFormSubmissionRequest, submit);
 ZEND_METHOD(Gtk4_WebKitGeolocationManager, __construct);
 ZEND_METHOD(Gtk4_WebKitGeolocationManager, failed);
@@ -2290,6 +2307,7 @@ ZEND_METHOD(Gtk4_WebKitInputMethodContext, __construct);
 ZEND_METHOD(Gtk4_WebKitInputMethodContext, filter_key_event);
 ZEND_METHOD(Gtk4_WebKitInputMethodContext, get_input_hints);
 ZEND_METHOD(Gtk4_WebKitInputMethodContext, get_input_purpose);
+ZEND_METHOD(Gtk4_WebKitInputMethodContext, get_preedit);
 ZEND_METHOD(Gtk4_WebKitInputMethodContext, notify_cursor_area);
 ZEND_METHOD(Gtk4_WebKitInputMethodContext, notify_focus_in);
 ZEND_METHOD(Gtk4_WebKitInputMethodContext, notify_focus_out);
@@ -2621,6 +2639,7 @@ ZEND_METHOD(Gtk4_WebKitWebContext, get_security_manager);
 ZEND_METHOD(Gtk4_WebKitWebContext, get_spell_checking_enabled);
 ZEND_METHOD(Gtk4_WebKitWebContext, get_spell_checking_languages);
 ZEND_METHOD(Gtk4_WebKitWebContext, get_time_zone_override);
+ZEND_METHOD(Gtk4_WebKitWebContext, initialize_notification_permissions);
 ZEND_METHOD(Gtk4_WebKitWebContext, is_automation_allowed);
 ZEND_METHOD(Gtk4_WebKitWebContext, send_message_to_all_extensions);
 ZEND_METHOD(Gtk4_WebKitWebContext, set_automation_allowed);
@@ -2942,6 +2961,7 @@ static const zend_function_entry class_Gtk4_WebKitCookieManager_methods[] = {
 	ZEND_ME(Gtk4_WebKitCookieManager, get_all_cookies_finish, arginfo_class_Gtk4_WebKitCookieManager_get_all_cookies_finish, ZEND_ACC_PUBLIC)
 	ZEND_ME(Gtk4_WebKitCookieManager, get_cookies, arginfo_class_Gtk4_WebKitCookieManager_get_cookies, ZEND_ACC_PUBLIC)
 	ZEND_ME(Gtk4_WebKitCookieManager, get_cookies_finish, arginfo_class_Gtk4_WebKitCookieManager_get_cookies_finish, ZEND_ACC_PUBLIC)
+	ZEND_ME(Gtk4_WebKitCookieManager, replace_cookies, arginfo_class_Gtk4_WebKitCookieManager_replace_cookies, ZEND_ACC_PUBLIC)
 	ZEND_ME(Gtk4_WebKitCookieManager, replace_cookies_finish, arginfo_class_Gtk4_WebKitCookieManager_replace_cookies_finish, ZEND_ACC_PUBLIC)
 	ZEND_ME(Gtk4_WebKitCookieManager, set_accept_policy, arginfo_class_Gtk4_WebKitCookieManager_set_accept_policy, ZEND_ACC_PUBLIC)
 	ZEND_ME(Gtk4_WebKitCookieManager, set_persistent_storage, arginfo_class_Gtk4_WebKitCookieManager_set_persistent_storage, ZEND_ACC_PUBLIC)
@@ -3048,6 +3068,7 @@ static const zend_function_entry class_Gtk4_WebKitFindController_methods[] = {
 
 static const zend_function_entry class_Gtk4_WebKitFormSubmissionRequest_methods[] = {
 	ZEND_ME(Gtk4_WebKitFormSubmissionRequest, __construct, arginfo_class_Gtk4_WebKitFormSubmissionRequest___construct, ZEND_ACC_PRIVATE)
+	ZEND_ME(Gtk4_WebKitFormSubmissionRequest, list_text_fields, arginfo_class_Gtk4_WebKitFormSubmissionRequest_list_text_fields, ZEND_ACC_PUBLIC)
 	ZEND_ME(Gtk4_WebKitFormSubmissionRequest, submit, arginfo_class_Gtk4_WebKitFormSubmissionRequest_submit, ZEND_ACC_PUBLIC)
 	ZEND_FE_END
 };
@@ -3114,6 +3135,7 @@ static const zend_function_entry class_Gtk4_WebKitInputMethodContext_methods[] =
 	ZEND_ME(Gtk4_WebKitInputMethodContext, filter_key_event, arginfo_class_Gtk4_WebKitInputMethodContext_filter_key_event, ZEND_ACC_PUBLIC)
 	ZEND_ME(Gtk4_WebKitInputMethodContext, get_input_hints, arginfo_class_Gtk4_WebKitInputMethodContext_get_input_hints, ZEND_ACC_PUBLIC)
 	ZEND_ME(Gtk4_WebKitInputMethodContext, get_input_purpose, arginfo_class_Gtk4_WebKitInputMethodContext_get_input_purpose, ZEND_ACC_PUBLIC)
+	ZEND_ME(Gtk4_WebKitInputMethodContext, get_preedit, arginfo_class_Gtk4_WebKitInputMethodContext_get_preedit, ZEND_ACC_PUBLIC)
 	ZEND_ME(Gtk4_WebKitInputMethodContext, notify_cursor_area, arginfo_class_Gtk4_WebKitInputMethodContext_notify_cursor_area, ZEND_ACC_PUBLIC)
 	ZEND_ME(Gtk4_WebKitInputMethodContext, notify_focus_in, arginfo_class_Gtk4_WebKitInputMethodContext_notify_focus_in, ZEND_ACC_PUBLIC)
 	ZEND_ME(Gtk4_WebKitInputMethodContext, notify_focus_out, arginfo_class_Gtk4_WebKitInputMethodContext_notify_focus_out, ZEND_ACC_PUBLIC)
@@ -3597,6 +3619,7 @@ static const zend_function_entry class_Gtk4_WebKitWebContext_methods[] = {
 	ZEND_ME(Gtk4_WebKitWebContext, get_spell_checking_enabled, arginfo_class_Gtk4_WebKitWebContext_get_spell_checking_enabled, ZEND_ACC_PUBLIC)
 	ZEND_ME(Gtk4_WebKitWebContext, get_spell_checking_languages, arginfo_class_Gtk4_WebKitWebContext_get_spell_checking_languages, ZEND_ACC_PUBLIC)
 	ZEND_ME(Gtk4_WebKitWebContext, get_time_zone_override, arginfo_class_Gtk4_WebKitWebContext_get_time_zone_override, ZEND_ACC_PUBLIC)
+	ZEND_ME(Gtk4_WebKitWebContext, initialize_notification_permissions, arginfo_class_Gtk4_WebKitWebContext_initialize_notification_permissions, ZEND_ACC_PUBLIC)
 	ZEND_ME(Gtk4_WebKitWebContext, is_automation_allowed, arginfo_class_Gtk4_WebKitWebContext_is_automation_allowed, ZEND_ACC_PUBLIC)
 	ZEND_ME(Gtk4_WebKitWebContext, send_message_to_all_extensions, arginfo_class_Gtk4_WebKitWebContext_send_message_to_all_extensions, ZEND_ACC_PUBLIC)
 	ZEND_ME(Gtk4_WebKitWebContext, set_automation_allowed, arginfo_class_Gtk4_WebKitWebContext_set_automation_allowed, ZEND_ACC_PUBLIC)

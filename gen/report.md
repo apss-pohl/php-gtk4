@@ -16,21 +16,21 @@ Skipped members, by class. Fix with gen/overrides (a hand-written body), gen/ski
 
 ## GActionMap
 
-- `add_action_entries` — parameter `entries` of type array (C array)
-- `remove_action_entries` — parameter `entries` of type array (C array)
+- `add_action_entries` — skip.txt: an array of C structs holding C callbacks; add_action() with a GSimpleAction and connect('activate') is the PHP form
+- `remove_action_entries` — skip.txt: as add_action_entries(); remove_action() by name
 
 ## GApplication
 
-- `add_main_option_entries` — parameter `entries` of type array (C array)
+- `add_main_option_entries` — skip.txt: an array of GOptionEntry structs pointing at C variables; add_main_option() adds one option
 - `add_option_group` — parameter `group` of type GLib.OptionGroup
-- `open` — parameter `files` of type array (C array)
+- `open` — skip.txt: an array of GFile beside its length, where a GFile is a path here (no GFile class), as method and as vfunc; the `open` signal hands the same array out as a gpointer, so receiving files needs the same conversion
 - `set_action_group` — deprecated (2.32)
 - `vfunc add_platform_data` — parameter `builder` of type GLib.VariantBuilder
 - `vfunc command_line` — parameter `command_line` of type Gio.ApplicationCommandLine
 - `vfunc dbus_register` — GError out parameter
 - `vfunc handle_local_options` — parameter `options` of type GLib.VariantDict
 - `vfunc local_command_line` — inout parameter arguments
-- `vfunc open` — parameter `files` of type array (C array)
+- `vfunc open` — skip.txt: an array of GFile beside its length, where a GFile is a path here (no GFile class), as method and as vfunc; the `open` signal hands the same array out as a gpointer, so receiving files needs the same conversion
 - `property action-group` — skip.txt: deprecated since GLib 2.32 like set_action_group(), and newer GIR says so (GLib 2.84: DeprecationTest fails there); add actions with add_action(), GApplication is the GActionMap
 
 ## GApplicationFlags
@@ -146,7 +146,7 @@ Skipped members, by class. Fix with gen/overrides (a hand-written body), gen/ski
 
 - `deserialize` — static function on an interface (PHP interfaces have no bodies)
 - `new_for_string` — static function on an interface (PHP interfaces have no bodies)
-- `vfunc to_tokens` — caller-allocates out parameter `tokens` of type GLib.PtrArray
+- `vfunc to_tokens` — skip.txt: the vfunc fills a GPtrArray the caller allocated: the serialisation hook of GIO's own icons
 
 ## GInputStream
 
@@ -167,7 +167,7 @@ Skipped members, by class. Fix with gen/overrides (a hand-written body), gen/ski
 ## GKeyFile
 
 - `free` — memory management belongs to the handle (clone / destructor)
-- `load_from_dirs` — parameter `search_dirs` of type array (C array)
+- `load_from_dirs` — skip.txt: a vector of filenames - bytes resolved against PHP's working directory, not the UTF-8 text a string vector is checked as; load_from_file() with the path found
 - `ref` — memory management belongs to the handle (clone / destructor)
 - `unref` — memory management belongs to the handle (clone / destructor)
 
@@ -224,14 +224,12 @@ Skipped members, by class. Fix with gen/overrides (a hand-written body), gen/ski
 
 - `printf` — varargs
 - `vprintf` — parameter `args` of type Gio.va_list
-- `write` — parameter `buffer` of type array (C array)
-- `write_all` — parameter `buffer` of type array (C array)
-- `write_all_async` — parameter `buffer` of type array (C array)
-- `write_async` — parameter `buffer` of type array (C array)
-- `writev` — parameter `vectors` of type array (C array)
-- `writev_all` — parameter `vectors` of type array (C array)
-- `writev_all_async` — parameter `vectors` of type array (C array)
-- `writev_async` — parameter `vectors` of type array (C array)
+- `write_all_async` — parameter `buffer`: bytes the operation reads after the call returned
+- `write_async` — parameter `buffer`: bytes the operation reads after the call returned
+- `writev` — skip.txt: an array of GOutputVector structs pointing at buffers; write() and write_bytes() take one buffer
+- `writev_all` — skip.txt: as writev()
+- `writev_all_async` — skip.txt: as writev()
+- `writev_async` — skip.txt: as writev(), as method and as vfunc
 - `vfunc close_async` — return or argument type not convertible in a thunk
 - `vfunc close_finish` — GError out parameter
 - `vfunc close_fn` — GError out parameter
@@ -241,10 +239,10 @@ Skipped members, by class. Fix with gen/overrides (a hand-written body), gen/ski
 - `vfunc splice` — GError out parameter
 - `vfunc splice_async` — return or argument type not convertible in a thunk
 - `vfunc splice_finish` — GError out parameter
-- `vfunc write_async` — parameter `buffer` of type array (C array)
+- `vfunc write_async` — parameter `buffer`: bytes the operation reads after the call returned
 - `vfunc write_finish` — GError out parameter
 - `vfunc write_fn` — GError out parameter
-- `vfunc writev_async` — parameter `vectors` of type array (C array)
+- `vfunc writev_async` — skip.txt: as writev(), as method and as vfunc
 - `vfunc writev_finish` — GError out parameter
 - `vfunc writev_fn` — GError out parameter
 
@@ -258,12 +256,12 @@ Skipped members, by class. Fix with gen/overrides (a hand-written body), gen/ski
 - `get_source_tag` — return type gpointer
 - `get_task_data` — return type gpointer
 - `propagate_pointer` — return type gpointer
-- `propagate_value` — caller-allocates out parameter `value` of type GObject.Value
+- `propagate_value` — skip.txt: as return_value()
 - `return_new_error` — varargs
 - `return_new_error_literal` — skip.txt: a GQuark domain is an interned string GLib hands out, and PHP has no way to make a meaningful one - core/gerror owns error domains (bound since aliases resolve to the guint32 behind GQuark)
 - `return_pointer` — gpointer parameter
 - `return_prefixed_error` — varargs
-- `return_value` — parameter `result` of type GObject.Value
+- `return_value` — skip.txt: a GValue result is a third kind next to return_int() and return_boolean(), and GLib checks the kind on no propagate_*(): propagate_int() of a value result answers with a pointer, propagate_value() of an int result is a CRITICAL - binding it needs the result's kind tracked in the prelude
 - `run_in_thread` — callback parameter (needs an override)
 - `run_in_thread_sync` — callback parameter (needs an override)
 - `set_source_tag` — gpointer parameter
@@ -286,14 +284,13 @@ Skipped members, by class. Fix with gen/overrides (a hand-written body), gen/ski
 
 ## GTlsCertificate
 
-- `new_from_pkcs12` — parameter `data` of type array (C array)
 - `get_ip_addresses` — list of Gio.InetAddress
 - `verify` — parameter `identity` of type Gio.SocketConnectable
 - `__construct` — skip.txt: abstract, and the properties belong to the TLS backend's subclass: g_object_new() on a PHP subtype answers every construct property with "invalid property id N ... in Php__..." (gio/gtlscertificate.c) and leaves an object with no certificate behind it - build one with new_from_pem() / new_from_file()
 - `vfunc verify` — parameter `identity` of type Gio.SocketConnectable
 - `property certificate` — property type GLib.ByteArray not mappable
-- `property dns-names` — property type GLib.PtrArray not mappable
-- `property ip-addresses` — property type GLib.PtrArray not mappable
+- `property dns-names` — skip.txt: a GPtrArray of GBytes; get_dns_names() answers the same
+- `property ip-addresses` — skip.txt: a GPtrArray of GInetAddress, a class that is not bound
 - `property pkcs12-data` — property type GLib.ByteArray not mappable
 - `property private-key` — property type GLib.ByteArray not mappable
 - `smoke test` — smoke-skip.txt: every factory needs a real certificate: 'smoke' is neither a PEM nor a
@@ -303,7 +300,6 @@ Skipped members, by class. Fix with gen/overrides (a hand-written body), gen/ski
 - `read_finish` — return Gio.InputStream plus out parameters
 - `set` — shadowed by set_value
 - `set_valist` — parameter `args` of type Gdk.va_list
-- `set_value` — parameter `value` of type GObject.Value
 - `__construct` — skip.txt: GDK owns the clipboards (GdkDisplay::get_clipboard()/get_primary_clipboard()); `new` aborts the process in gdk_clipboard_set_property ("assertion failed: (priv->display != NULL)")
 - `smoke test` — no constructor or factory whose parameters can be sampled
 
@@ -316,7 +312,7 @@ Skipped members, by class. Fix with gen/overrides (a hand-written body), gen/ski
 ## GdkContentProvider
 
 - `new_typed` — varargs
-- `new_union` — parameter `providers` of type array (C array)
+- `new_union` — skip.txt: GIR calls the array transfer full, but GDK copies it and keeps the elements' references: neither ownership rule of the generator fits
 - `vfunc get_value` — GError out parameter
 - `vfunc ref_formats` — return or argument type not convertible in a thunk
 - `vfunc ref_storable_formats` — return or argument type not convertible in a thunk
@@ -336,7 +332,7 @@ Skipped members, by class. Fix with gen/overrides (a hand-written body), gen/ski
 - `create_gl_context` — return type Gdk.GLContext (not in the closure)
 - `get_app_launch_context` — return type Gdk.AppLaunchContext (not in the closure)
 - `get_dmabuf_formats` — return type Gdk.DmabufFormats
-- `get_setting` — parameter `value` of type GObject.Value
+- `get_setting` — skip.txt: the GValue goes in initialised with the type the caller expects and comes back filled: neither an input nor an output parameter
 - `get_startup_notification_id` — deprecated (4.10)
 - `map_keycode` — out parameter `keys` of type array
 - `map_keyval` — out parameter `keys` of type array
@@ -399,7 +395,7 @@ Skipped members, by class. Fix with gen/overrides (a hand-written body), gen/ski
 ## GdkPixbufLoader
 
 - `get_animation` — return type GdkPixbuf.PixbufAnimation (not in the closure)
-- `write` — skip.txt: a C byte array with its length; write_bytes() takes the same bytes as a PHP string
+- `write` — skip.txt: the same bytes as write_bytes(), which takes them as a PHP string: one way to write is enough
 
 ## GdkSeat
 
@@ -431,7 +427,7 @@ Skipped members, by class. Fix with gen/overrides (a hand-written body), gen/ski
 ## GdkTextureDownloader
 
 - `copy` — memory management belongs to the handle (clone / destructor)
-- `download_into` — parameter `data` of type array (C array)
+- `download_into` — skip.txt: writes into a buffer the caller sized from the texture's format and stride; download_bytes() answers with the bytes
 - `free` — memory management belongs to the handle (clone / destructor)
 
 ## GdkToplevel
@@ -450,7 +446,6 @@ Skipped members, by class. Fix with gen/overrides (a hand-written body), gen/ski
 
 - `decompose` — caller-allocates out parameter `rotate` of type Graphene.Quaternion
 - `free` — memory management belongs to the handle (clone / destructor)
-- `init_from_float` — parameter `v` of type array (C array)
 - `project_rect` — caller-allocates out parameter `res` of type Graphene.Quad
 - `rotate_euler` — parameter `e` of type Graphene.Euler
 - `rotate_quaternion` — parameter `q` of type Graphene.Quaternion
@@ -489,19 +484,16 @@ Skipped members, by class. Fix with gen/overrides (a hand-written body), gen/ski
 ## GrapheneVec2
 
 - `free` — memory management belongs to the handle (clone / destructor)
-- `init_from_float` — parameter `src` of type array (C array)
 - `to_float` — caller-allocates out parameter `dest` of type array
 
 ## GrapheneVec3
 
 - `free` — memory management belongs to the handle (clone / destructor)
-- `init_from_float` — parameter `src` of type array (C array)
 - `to_float` — caller-allocates out parameter `dest` of type array
 
 ## GrapheneVec4
 
 - `free` — memory management belongs to the handle (clone / destructor)
-- `init_from_float` — parameter `src` of type array (C array)
 - `to_float` — caller-allocates out parameter `dest` of type array
 
 ## GskBlendNode
@@ -726,8 +718,8 @@ Skipped members, by class. Fix with gen/overrides (a hand-written body), gen/ski
 - `new_from_string` — skip.txt: g_error()s (Gtk-ERROR, aborts the process) on any document GTK cannot parse or instantiate, and a .ui document is data - `new GtkBuilder()` + add_from_string() reports the same failure as a Gtk4\GError
 - `create_closure` — return type GObject.Closure
 - `extend_with_template` — skip.txt: no class template to extend: the binding does not bind gtk_widget_class_set_template(), and GTK reads the widget's class as a template class
-- `value_from_string` — caller-allocates out parameter `value` of type GObject.Value
-- `value_from_string_type` — caller-allocates out parameter `value` of type GObject.Value
+- `value_from_string` — skip.txt: parses whatever type the property has, so it needs every guard of the types behind it by hand: an unnamed shortcut action aborts the process (gtk_named_action_constructed), a trigger has no limit of alternatives, a texture needs a display; set the property from PHP instead
+- `value_from_string_type` — skip.txt: as value_from_string(); and the type names of enums and boxed records are not what the GType lookup takes
 
 ## GtkBuilderScope
 
@@ -761,7 +753,7 @@ Skipped members, by class. Fix with gen/overrides (a hand-written body), gen/ski
 
 ## GtkDragIcon
 
-- `create_widget_for_value` — parameter `value` of type GObject.Value
+- `create_widget_for_value` — skip.txt: GIR calls the result transfer full, but GTK hands out a new floating widget: adopting it as both gives its one reference away twice (the handle dies with a CRITICAL) - needs an override that sinks it; set_child() with a widget of one's own does the same
 - `__construct` — skip.txt: GTK creates the icon for a drag (get_for_drag()); a standalone one realizes without a GdkSurface and dies in gtk_drag_icon_realize
 - `smoke test` — no constructor or factory whose parameters can be sampled
 
@@ -776,7 +768,7 @@ Skipped members, by class. Fix with gen/overrides (a hand-written body), gen/ski
 
 - `get_drop` — deprecated (4.4)
 - `property drop` — deprecated (4.4)
-- `property value` — property type GObject.Value not mappable
+- `property value` — skip.txt: a GValue of whatever type the drop carries; get_value() converts it
 - `smoke test` — smoke-skip.txt: the constructor takes a *type name* ("string", a registered class), not an arbitrary string; DragDropTest builds it properly
 
 ## GtkEditable
@@ -853,7 +845,7 @@ Skipped members, by class. Fix with gen/overrides (a hand-written body), gen/ski
 
 - `get_icon_sizes` — return type array
 - `get_search_path` — return type array
-- `set_search_path` — parameter `path` of type array (C array)
+- `set_search_path` — skip.txt: a vector of filenames, as GLib.KeyFile.load_from_dirs; add_search_path() adds one directory
 
 ## GtkImage
 
@@ -988,17 +980,17 @@ Skipped members, by class. Fix with gen/overrides (a hand-written body), gen/ski
 
 ## GtkSnapshot
 
-- `append_conic_gradient` — parameter `stops` of type array (C array)
-- `append_linear_gradient` — parameter `stops` of type array (C array)
-- `append_radial_gradient` — parameter `stops` of type array (C array)
-- `append_repeating_linear_gradient` — parameter `stops` of type array (C array)
-- `append_repeating_radial_gradient` — parameter `stops` of type array (C array)
+- `append_conic_gradient` — skip.txt: as append_linear_gradient(), with a GskConicGradientNode
+- `append_linear_gradient` — skip.txt: an array of GskColorStop structs; append_node() with a GskLinearGradientNode draws the same
+- `append_radial_gradient` — skip.txt: as append_linear_gradient(), with a GskRadialGradientNode
+- `append_repeating_linear_gradient` — skip.txt: as append_linear_gradient(), with a GskRepeatingLinearGradientNode
+- `append_repeating_radial_gradient` — skip.txt: as append_linear_gradient(), with a GskRepeatingRadialGradientNode
 - `free_to_node` — skip.txt: frees the GtkSnapshot itself like free_to_paintable; to_node() answers with the same node and leaves the object alive
 - `free_to_paintable` — skip.txt: frees the GtkSnapshot itself, so the handle is left on freed memory and its next qdata/toggle-ref touch is a SEGV (ASan caught it); to_paintable() answers with the same paintable and leaves the object alive
 - `gl_shader_pop_texture` — skip.txt: deprecated in GTK 4.16 with GskGLShader, so a build against newer GTK fails on the deprecation warning; it pops what push_gl_shader pushed, and that is not bound (Gsk.GLShader)
 - `push_debug` — varargs
 - `push_gl_shader` — parameter `shader` of type Gsk.GLShader
-- `push_shadow` — parameter `shadow` of type array (C array)
+- `push_shadow` — skip.txt: an array of GskShadow structs; a GskShadowNode around the child node draws the same
 - `render_background` — deprecated (4.10)
 - `render_focus` — deprecated (4.10)
 - `render_frame` — deprecated (4.10)
@@ -1097,7 +1089,7 @@ Skipped members, by class. Fix with gen/overrides (a hand-written body), gen/ski
 
 - `new_array` — varargs
 - `new_array_buffer` — gpointer parameter
-- `new_array_from_garray` — parameter `array` of type GLib.PtrArray (C array)
+- `new_array_from_garray` — skip.txt: a GPtrArray of values; evaluate an array literal, or fill one with object_set_property_at_index()
 - `new_function` — shadowed by new_functionv
 - `new_function_variadic` — callback parameter (needs an override)
 - `new_functionv` — callback parameter (needs an override)
@@ -1129,7 +1121,7 @@ Skipped members, by class. Fix with gen/overrides (a hand-written body), gen/ski
 
 ## PangoFont
 
-- `descriptions_free` — parameter `descs` of type array (C array)
+- `descriptions_free` — skip.txt: frees the C array pango_font_map_list_families() style calls hand out: the binding releases what it converts
 - `get_coverage` — return type Pango.Coverage (not in the closure)
 - `get_features` — caller-allocates out parameter `features` of type array
 - `get_hb_font` — return type HarfBuzz.font_t
@@ -1182,7 +1174,7 @@ Skipped members, by class. Fix with gen/overrides (a hand-written body), gen/ski
 - `field log_clusters` — field type gint is not a scalar
 - `copy` — memory management belongs to the handle (clone / destructor)
 - `free` — memory management belongs to the handle (clone / destructor)
-- `get_logical_widths` — parameter `logical_widths` of type array (C array)
+- `get_logical_widths` — skip.txt: fills an array the caller sized from the text's length
 - `index_to_x` — parameter `analysis` of type Pango.Analysis
 - `index_to_x_full` — parameter `analysis` of type Pango.Analysis
 - `x_to_index` — parameter `analysis` of type Pango.Analysis
@@ -1221,12 +1213,11 @@ Skipped members, by class. Fix with gen/overrides (a hand-written body), gen/ski
 ## SoupMessageHeaders
 
 - `free_ranges` — parameter `ranges` of type Soup.Range
-- `get_content_disposition` — out parameter `params` of type GLib.HashTable
-- `get_content_type` — out parameter `params` of type GLib.HashTable
+- `get_content_type` — skip.txt: a string return beside an out parameter, a shape the generator does not pair; get_one('Content-Type') has the header
 - `get_ranges` — out parameter `ranges` of type array
 - `ref` — memory management belongs to the handle (clone / destructor)
-- `set_content_disposition` — parameter `params` of type GLib.HashTable
-- `set_content_type` — parameter `params` of type GLib.HashTable
+- `set_content_disposition` — skip.txt: as set_content_type(); replace('Content-Disposition', ...)
+- `set_content_type` — skip.txt: libsoup writes type and parameters into the header without the line-break check replace() has: a value with CR LF would inject a header line; replace('Content-Type', ...)
 - `set_ranges` — parameter `ranges` of type Soup.Range
 - `unref` — memory management belongs to the handle (clone / destructor)
 
@@ -1271,7 +1262,6 @@ Skipped members, by class. Fix with gen/overrides (a hand-written body), gen/ski
 
 ## WebKitCookieManager
 
-- `replace_cookies` — parameter `cookies` of type GLib.List
 - `__construct` — skip.txt: WebKitNetworkSession::get_cookie_manager()
 - `smoke test` — no constructor or factory whose parameters can be sampled
 
@@ -1323,7 +1313,6 @@ Skipped members, by class. Fix with gen/overrides (a hand-written body), gen/ski
 
 ## WebKitFormSubmissionRequest
 
-- `list_text_fields` — out parameter `field_names` of type GLib.PtrArray
 - `__construct` — skip.txt: only WebKitWebView::submit-form hands one out
 - `smoke test` — no constructor or factory whose parameters can be sampled
 
@@ -1359,8 +1348,7 @@ Skipped members, by class. Fix with gen/overrides (a hand-written body), gen/ski
 
 ## WebKitInputMethodContext
 
-- `get_preedit` — out parameter `underlines` of type GLib.List
-- `vfunc get_preedit` — out parameter `underlines` of type GLib.List
+- `vfunc get_preedit` — return or argument type not convertible in a thunk
 
 ## WebKitInputMethodUnderline
 
@@ -1517,10 +1505,6 @@ Skipped members, by class. Fix with gen/overrides (a hand-written body), gen/ski
 
 - `ref` — memory management belongs to the handle (clone / destructor)
 - `unref` — memory management belongs to the handle (clone / destructor)
-
-## WebKitWebContext
-
-- `initialize_notification_permissions` — parameter `allowed_origins` of type GLib.List
 
 ## WebKitWebInspector
 
