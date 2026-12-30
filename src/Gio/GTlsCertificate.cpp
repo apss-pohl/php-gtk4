@@ -177,6 +177,35 @@ ZEND_METHOD(Gtk4_GTlsCertificate, new_from_pkcs11_uris) {
 }
 
 /**
+ * static Gtk4\GTlsCertificate::new_from_pkcs12(string $data, ?string $password = null):
+ * GTlsCertificate
+ *
+ * Creates a #GTlsCertificate from the data in $data. It must contain a certificate and matching
+ * private key.
+ */
+ZEND_METHOD(Gtk4_GTlsCertificate, new_from_pkcs12) {
+  zend_string *data;
+  zend_string *password = nullptr;
+  ZEND_PARSE_PARAMETERS_START(1, 2)
+  Z_PARAM_STR(data)
+  Z_PARAM_OPTIONAL
+  Z_PARAM_STR_OR_NULL(password)
+  ZEND_PARSE_PARAMETERS_END();
+  const gsize data_n = ZSTR_LEN(data);
+  if (password != nullptr && !phpgtk::check_utf8(password, 2)) RETURN_THROWS();
+  GError *error = nullptr;
+  GObject *obj = G_OBJECT(g_tls_certificate_new_from_pkcs12(
+      reinterpret_cast<const guint8 *>(ZSTR_VAL(data)), data_n,
+      password != nullptr ? ZSTR_VAL(password) : nullptr, &error));
+  if (obj == nullptr) {
+    throw_gerror(error);
+    RETURN_THROWS();
+  }
+  wrap_new(obj, return_value);
+  if (obj != nullptr) g_object_unref(obj);  // the handle took its own reference
+}
+
+/**
  * static Gtk4\GTlsCertificate::list_new_from_file(string $file): array
  *
  * Creates one or more #GTlsCertificates from the PEM-encoded data in $file. If $file cannot be

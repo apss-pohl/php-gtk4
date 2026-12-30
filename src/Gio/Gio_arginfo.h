@@ -1,5 +1,5 @@
 /* This is a generated file, edit the .stub.php file instead.
- * Stub hash: b98c3ea57510b407584a0f879d9ee861d7a2ec79 */
+ * Stub hash: 80f3dba770df58a7061514e1a96d49a459f23a8c */
 
 ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_class_Gtk4_GAction_change_state, 0, 0, IS_VOID, 0)
 	ZEND_ARG_TYPE_INFO_WITH_DEFAULT_VALUE(0, value, IS_MIXED, 0, "null")
@@ -1058,6 +1058,16 @@ ZEND_END_ARG_INFO()
 
 #define arginfo_class_Gtk4_GOutputStream_splice_finish arginfo_class_Gtk4_GInputStream_read_finish
 
+ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_class_Gtk4_GOutputStream_write, 0, 2, IS_LONG, 0)
+	ZEND_ARG_TYPE_INFO(0, buffer, IS_STRING, 0)
+	ZEND_ARG_OBJ_INFO(0, cancellable, Gtk4\\GCancellable, 1)
+ZEND_END_ARG_INFO()
+
+ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_class_Gtk4_GOutputStream_write_all, 0, 2, IS_LONG, 1)
+	ZEND_ARG_TYPE_INFO(0, buffer, IS_STRING, 0)
+	ZEND_ARG_OBJ_INFO(0, cancellable, Gtk4\\GCancellable, 1)
+ZEND_END_ARG_INFO()
+
 #define arginfo_class_Gtk4_GOutputStream_write_all_finish arginfo_class_Gtk4_GInputStream_read_all_finish
 
 ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_class_Gtk4_GOutputStream_write_bytes, 0, 2, IS_LONG, 0)
@@ -1254,6 +1264,11 @@ ZEND_END_ARG_INFO()
 ZEND_BEGIN_ARG_WITH_RETURN_OBJ_INFO_EX(arginfo_class_Gtk4_GTlsCertificate_new_from_pkcs11_uris, 0, 1, Gtk4\\GTlsCertificate, 0)
 	ZEND_ARG_TYPE_INFO(0, pkcs11_uri, IS_STRING, 0)
 	ZEND_ARG_TYPE_INFO_WITH_DEFAULT_VALUE(0, private_key_pkcs11_uri, IS_STRING, 1, "null")
+ZEND_END_ARG_INFO()
+
+ZEND_BEGIN_ARG_WITH_RETURN_OBJ_INFO_EX(arginfo_class_Gtk4_GTlsCertificate_new_from_pkcs12, 0, 1, Gtk4\\GTlsCertificate, 0)
+	ZEND_ARG_TYPE_INFO(0, data, IS_STRING, 0)
+	ZEND_ARG_TYPE_INFO_WITH_DEFAULT_VALUE(0, password, IS_STRING, 1, "null")
 ZEND_END_ARG_INFO()
 
 ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_class_Gtk4_GTlsCertificate_list_new_from_file, 0, 1, IS_ARRAY, 0)
@@ -1524,6 +1539,8 @@ ZEND_METHOD(Gtk4_GOutputStream, set_pending);
 ZEND_METHOD(Gtk4_GOutputStream, splice);
 ZEND_METHOD(Gtk4_GOutputStream, splice_async);
 ZEND_METHOD(Gtk4_GOutputStream, splice_finish);
+ZEND_METHOD(Gtk4_GOutputStream, write);
+ZEND_METHOD(Gtk4_GOutputStream, write_all);
 ZEND_METHOD(Gtk4_GOutputStream, write_all_finish);
 ZEND_METHOD(Gtk4_GOutputStream, write_bytes);
 ZEND_METHOD(Gtk4_GOutputStream, write_bytes_async);
@@ -1577,6 +1594,7 @@ ZEND_METHOD(Gtk4_GTlsCertificate, new_from_file_with_password);
 ZEND_METHOD(Gtk4_GTlsCertificate, new_from_files);
 ZEND_METHOD(Gtk4_GTlsCertificate, new_from_pem);
 ZEND_METHOD(Gtk4_GTlsCertificate, new_from_pkcs11_uris);
+ZEND_METHOD(Gtk4_GTlsCertificate, new_from_pkcs12);
 ZEND_METHOD(Gtk4_GTlsCertificate, list_new_from_file);
 ZEND_METHOD(Gtk4_GTlsCertificate, get_dns_names);
 ZEND_METHOD(Gtk4_GTlsCertificate, get_issuer);
@@ -2043,6 +2061,8 @@ static const zend_function_entry class_Gtk4_GOutputStream_methods[] = {
 	ZEND_ME(Gtk4_GOutputStream, splice, arginfo_class_Gtk4_GOutputStream_splice, ZEND_ACC_PUBLIC)
 	ZEND_ME(Gtk4_GOutputStream, splice_async, arginfo_class_Gtk4_GOutputStream_splice_async, ZEND_ACC_PUBLIC)
 	ZEND_ME(Gtk4_GOutputStream, splice_finish, arginfo_class_Gtk4_GOutputStream_splice_finish, ZEND_ACC_PUBLIC)
+	ZEND_ME(Gtk4_GOutputStream, write, arginfo_class_Gtk4_GOutputStream_write, ZEND_ACC_PUBLIC)
+	ZEND_ME(Gtk4_GOutputStream, write_all, arginfo_class_Gtk4_GOutputStream_write_all, ZEND_ACC_PUBLIC)
 	ZEND_ME(Gtk4_GOutputStream, write_all_finish, arginfo_class_Gtk4_GOutputStream_write_all_finish, ZEND_ACC_PUBLIC)
 	ZEND_ME(Gtk4_GOutputStream, write_bytes, arginfo_class_Gtk4_GOutputStream_write_bytes, ZEND_ACC_PUBLIC)
 	ZEND_ME(Gtk4_GOutputStream, write_bytes_async, arginfo_class_Gtk4_GOutputStream_write_bytes_async, ZEND_ACC_PUBLIC)
@@ -2129,6 +2149,7 @@ static const zend_function_entry class_Gtk4_GTlsCertificate_methods[] = {
 	ZEND_ME(Gtk4_GTlsCertificate, new_from_files, arginfo_class_Gtk4_GTlsCertificate_new_from_files, ZEND_ACC_PUBLIC|ZEND_ACC_STATIC)
 	ZEND_ME(Gtk4_GTlsCertificate, new_from_pem, arginfo_class_Gtk4_GTlsCertificate_new_from_pem, ZEND_ACC_PUBLIC|ZEND_ACC_STATIC)
 	ZEND_ME(Gtk4_GTlsCertificate, new_from_pkcs11_uris, arginfo_class_Gtk4_GTlsCertificate_new_from_pkcs11_uris, ZEND_ACC_PUBLIC|ZEND_ACC_STATIC)
+	ZEND_ME(Gtk4_GTlsCertificate, new_from_pkcs12, arginfo_class_Gtk4_GTlsCertificate_new_from_pkcs12, ZEND_ACC_PUBLIC|ZEND_ACC_STATIC)
 	ZEND_ME(Gtk4_GTlsCertificate, list_new_from_file, arginfo_class_Gtk4_GTlsCertificate_list_new_from_file, ZEND_ACC_PUBLIC|ZEND_ACC_STATIC)
 	ZEND_ME(Gtk4_GTlsCertificate, get_dns_names, arginfo_class_Gtk4_GTlsCertificate_get_dns_names, ZEND_ACC_PUBLIC)
 	ZEND_ME(Gtk4_GTlsCertificate, get_issuer, arginfo_class_Gtk4_GTlsCertificate_get_issuer, ZEND_ACC_PUBLIC)

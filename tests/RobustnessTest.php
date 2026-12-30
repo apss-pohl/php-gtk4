@@ -28,8 +28,9 @@ use ReflectionNamedType;
 final class RobustnessTest extends GtkTestCase
 {
     /**
-     * String parameters that carry *bytes*, not text: a `GBytes` is binary, so an embedded
-     * NUL is data and `check_utf8()` deliberately does not run on it (CLAUDE.md, "Convert at
+     * String parameters that carry *bytes*, not text: a `GBytes` or a buffer beside its length is
+     * binary, so an embedded NUL is data and `check_utf8()` deliberately does not run on it (CLAUDE.md,
+     * "Convert at
      * the boundary"). Everything else has to refuse one. Keyed by method, valued with the
      * zero-based argument positions that are exempt.
      *
@@ -43,8 +44,11 @@ final class RobustnessTest extends GtkTestCase
         \Gtk4\GdkPixbufLoader::class . '::write_bytes' => [0],
         \Gtk4\GMemoryInputStream::class . '::new_from_bytes' => [0],
         \Gtk4\GMemoryInputStream::class . '::add_bytes' => [0],
+        \Gtk4\GOutputStream::class . '::write' => [0],
+        \Gtk4\GOutputStream::class . '::write_all' => [0],
         \Gtk4\GOutputStream::class . '::write_bytes' => [0],
         \Gtk4\GOutputStream::class . '::write_bytes_async' => [0],
+        \Gtk4\GTlsCertificate::class . '::new_from_pkcs12' => [0],
         \Gtk4\WebKitWebView::class . '::load_bytes' => [0],
         \Gtk4\WebKitUserContentFilterStore::class . '::save' => [1],
         \Gtk4\JSCValue::class . '::new_string_from_bytes' => [1],

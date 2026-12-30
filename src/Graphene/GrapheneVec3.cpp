@@ -4,6 +4,7 @@
 #include "core/boxed.h"
 #include "core/object.h"
 #include <cstring>
+#include "core/collections.h"
 
 using namespace phpgtk;
 
@@ -264,6 +265,36 @@ ZEND_METHOD(Gtk4_GrapheneVec3, init) {
   graphene_vec3_t *self = PHPGTK_BOXED_SELF(graphene_vec3_t);
   graphene_vec3_t *phpgtk_ret =
       graphene_vec3_init(self, static_cast<float>(x), static_cast<float>(y), static_cast<float>(z));
+  wrap_boxed(GRAPHENE_TYPE_VEC3, phpgtk_ret, return_value);
+}
+
+/**
+ * Gtk4\GrapheneVec3::init_from_float(array $src): GrapheneVec3
+ *
+ * Initializes a #graphene_vec3_t with the values from an array.
+ */
+ZEND_METHOD(Gtk4_GrapheneVec3, init_from_float) {
+  zval *src;
+  ZEND_PARSE_PARAMETERS_START(1, 1)
+  Z_PARAM_ARRAY(src)
+  ZEND_PARSE_PARAMETERS_END();
+  graphene_vec3_t *self = PHPGTK_BOXED_SELF(graphene_vec3_t);
+  gsize src_n = 0;
+  gdouble *src_v = double_array_from_php(src, &src_n, 1);
+  if (src_v == nullptr) RETURN_THROWS();
+  float *src_f = g_new(float, src_n + 1);
+  for (gsize i = 0; i < src_n; i++) src_f[i] = static_cast<float>(src_v[i]);
+  if (src_n != 3) {
+    zend_argument_value_error(1, "must have exactly 3 elements, %zu given",
+                              static_cast<size_t>(src_n));
+    g_free(src_v);
+    g_free(src_f);
+    RETURN_THROWS();
+  }
+  graphene_vec3_t *call_result = graphene_vec3_init_from_float(self, src_f);
+  g_free(src_v);
+  g_free(src_f);
+  graphene_vec3_t *phpgtk_ret = call_result;
   wrap_boxed(GRAPHENE_TYPE_VEC3, phpgtk_ret, return_value);
 }
 

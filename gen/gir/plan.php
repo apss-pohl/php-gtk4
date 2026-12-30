@@ -113,7 +113,7 @@ final readonly class ParamPlan
 final readonly class OutPlan
 {
     /**
-     * @param 'long'|'bool'|'double'|'string'|'object'|'enum'|'boxed' $kind
+     * @param 'long'|'bool'|'double'|'string'|'object'|'enum'|'boxed'|'list' $kind
      * @param \Closure(string): list<string> $convert the value into the zval expression given
      * @param list<Header> $needs the headers the conversion uses
      */

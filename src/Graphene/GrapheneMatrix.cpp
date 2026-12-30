@@ -4,6 +4,7 @@
 #include "core/boxed.h"
 #include "core/object.h"
 #include <cstring>
+#include "core/collections.h"
 
 using namespace phpgtk;
 
@@ -222,6 +223,36 @@ ZEND_METHOD(Gtk4_GrapheneMatrix, init_from_2d) {
   ZEND_PARSE_PARAMETERS_END();
   graphene_matrix_t *self = PHPGTK_BOXED_SELF(graphene_matrix_t);
   graphene_matrix_t *phpgtk_ret = graphene_matrix_init_from_2d(self, xx, yx, xy, yy, x_0, y_0);
+  wrap_boxed(GRAPHENE_TYPE_MATRIX, phpgtk_ret, return_value);
+}
+
+/**
+ * Gtk4\GrapheneMatrix::init_from_float(array $v): GrapheneMatrix
+ *
+ * Initializes a #graphene_matrix_t with the given array of floating point values.
+ */
+ZEND_METHOD(Gtk4_GrapheneMatrix, init_from_float) {
+  zval *v;
+  ZEND_PARSE_PARAMETERS_START(1, 1)
+  Z_PARAM_ARRAY(v)
+  ZEND_PARSE_PARAMETERS_END();
+  graphene_matrix_t *self = PHPGTK_BOXED_SELF(graphene_matrix_t);
+  gsize v_n = 0;
+  gdouble *v_v = double_array_from_php(v, &v_n, 1);
+  if (v_v == nullptr) RETURN_THROWS();
+  float *v_f = g_new(float, v_n + 1);
+  for (gsize i = 0; i < v_n; i++) v_f[i] = static_cast<float>(v_v[i]);
+  if (v_n != 16) {
+    zend_argument_value_error(1, "must have exactly 16 elements, %zu given",
+                              static_cast<size_t>(v_n));
+    g_free(v_v);
+    g_free(v_f);
+    RETURN_THROWS();
+  }
+  graphene_matrix_t *call_result = graphene_matrix_init_from_float(self, v_f);
+  g_free(v_v);
+  g_free(v_f);
+  graphene_matrix_t *phpgtk_ret = call_result;
   wrap_boxed(GRAPHENE_TYPE_MATRIX, phpgtk_ret, return_value);
 }
 

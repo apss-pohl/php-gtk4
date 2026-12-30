@@ -84,8 +84,8 @@ trait EmitsClasses
             || in_array($name, $ifaceVfuncs, true);
         foreach ($n->funcs as $f) {
             $phpNameOf = $f->kind === 'constructor' && $f->name === 'new' ? '__construct' : ($f->shadows ?? $f->name);
-            if (isset($overrides[$phpNameOf])) {
-                continue;  // emitted from the override below
+            if (isset($overrides[$phpNameOf]) || isset($overrides[$f->name])) {
+                continue;  // emitted from the override below (named as PHP or as C names it)
             }
             if ($n->kind === 'interface' && $f->kind !== 'method') {
                 $this->skip($n, $f->name, 'static function on an interface (PHP interfaces have no bodies)');

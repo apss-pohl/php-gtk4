@@ -58,6 +58,9 @@ final class GrapheneMatrix
     /** Initializes a #graphene_matrix_t from the values of an affine transformation matrix. */
     public function init_from_2d(float $xx, float $yx, float $xy, float $yy, float $x_0, float $y_0): GrapheneMatrix {}
 
+    /** Initializes a #graphene_matrix_t with the given array of floating point values. */
+    public function init_from_float(array $v): GrapheneMatrix {}
+
     /** Initializes a #graphene_matrix_t using the values of the given matrix. */
     public function init_from_matrix(GrapheneMatrix $src): GrapheneMatrix {}
 
@@ -523,6 +526,9 @@ final class GrapheneVec2
     /** Initializes a #graphene_vec2_t using the given values. */
     public function init(float $x, float $y): GrapheneVec2 {}
 
+    /** Initializes $v with the contents of the given array. */
+    public function init_from_float(array $src): GrapheneVec2 {}
+
     /** Copies the contents of $src into $v. */
     public function init_from_vec2(GrapheneVec2 $src): GrapheneVec2 {}
 
@@ -650,6 +656,9 @@ final class GrapheneVec3
     /** Initializes a #graphene_vec3_t using the given values. */
     public function init(float $x, float $y, float $z): GrapheneVec3 {}
 
+    /** Initializes a #graphene_vec3_t with the values from an array. */
+    public function init_from_float(array $src): GrapheneVec3 {}
+
     /** Initializes a #graphene_vec3_t with the values of another #graphene_vec3_t. */
     public function init_from_vec3(GrapheneVec3 $src): GrapheneVec3 {}
 
@@ -770,6 +779,9 @@ final class GrapheneVec4
 
     /** Initializes a #graphene_vec4_t using the given values. */
     public function init(float $x, float $y, float $z, float $w): GrapheneVec4 {}
+
+    /** Initializes a #graphene_vec4_t with the values inside the given array. */
+    public function init_from_float(array $src): GrapheneVec4 {}
 
     /**
      * Initializes a #graphene_vec4_t using the components of a #graphene_vec2_t and the values of

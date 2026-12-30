@@ -1,5 +1,5 @@
 /* This is a generated file, edit the .stub.php file instead.
- * Stub hash: 24d84306a76a2eeac44f8045d7effec0bf468408 */
+ * Stub hash: 935e39ae8335038d3ef47a0f732cf522cbedf51b */
 
 ZEND_BEGIN_ARG_INFO_EX(arginfo_class_Gtk4_SoupCookie___construct, 0, 0, 5)
 	ZEND_ARG_TYPE_INFO(0, name, IS_STRING, 0)
@@ -95,11 +95,13 @@ ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_class_Gtk4_SoupMessageHeaders_fo
 	ZEND_ARG_TYPE_INFO(0, func, IS_CALLABLE, 0)
 ZEND_END_ARG_INFO()
 
+ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_class_Gtk4_SoupMessageHeaders_get_content_disposition, 0, 0, IS_ARRAY, 1)
+ZEND_END_ARG_INFO()
+
 ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_class_Gtk4_SoupMessageHeaders_get_content_length, 0, 0, IS_LONG, 0)
 ZEND_END_ARG_INFO()
 
-ZEND_BEGIN_ARG_WITH_RETURN_TYPE_INFO_EX(arginfo_class_Gtk4_SoupMessageHeaders_get_content_range, 0, 0, IS_ARRAY, 1)
-ZEND_END_ARG_INFO()
+#define arginfo_class_Gtk4_SoupMessageHeaders_get_content_range arginfo_class_Gtk4_SoupMessageHeaders_get_content_disposition
 
 ZEND_BEGIN_ARG_WITH_RETURN_OBJ_INFO_EX(arginfo_class_Gtk4_SoupMessageHeaders_get_encoding, 0, 0, Gtk4\\SoupEncoding, 0)
 ZEND_END_ARG_INFO()
@@ -179,6 +181,7 @@ ZEND_METHOD(Gtk4_SoupMessageHeaders, append);
 ZEND_METHOD(Gtk4_SoupMessageHeaders, clean_connection_headers);
 ZEND_METHOD(Gtk4_SoupMessageHeaders, clear);
 ZEND_METHOD(Gtk4_SoupMessageHeaders, foreach);
+ZEND_METHOD(Gtk4_SoupMessageHeaders, get_content_disposition);
 ZEND_METHOD(Gtk4_SoupMessageHeaders, get_content_length);
 ZEND_METHOD(Gtk4_SoupMessageHeaders, get_content_range);
 ZEND_METHOD(Gtk4_SoupMessageHeaders, get_encoding);
@@ -228,6 +231,7 @@ static const zend_function_entry class_Gtk4_SoupMessageHeaders_methods[] = {
 	ZEND_ME(Gtk4_SoupMessageHeaders, clean_connection_headers, arginfo_class_Gtk4_SoupMessageHeaders_clean_connection_headers, ZEND_ACC_PUBLIC)
 	ZEND_ME(Gtk4_SoupMessageHeaders, clear, arginfo_class_Gtk4_SoupMessageHeaders_clear, ZEND_ACC_PUBLIC)
 	ZEND_ME(Gtk4_SoupMessageHeaders, foreach, arginfo_class_Gtk4_SoupMessageHeaders_foreach, ZEND_ACC_PUBLIC)
+	ZEND_ME(Gtk4_SoupMessageHeaders, get_content_disposition, arginfo_class_Gtk4_SoupMessageHeaders_get_content_disposition, ZEND_ACC_PUBLIC)
 	ZEND_ME(Gtk4_SoupMessageHeaders, get_content_length, arginfo_class_Gtk4_SoupMessageHeaders_get_content_length, ZEND_ACC_PUBLIC)
 	ZEND_ME(Gtk4_SoupMessageHeaders, get_content_range, arginfo_class_Gtk4_SoupMessageHeaders_get_content_range, ZEND_ACC_PUBLIC)
 	ZEND_ME(Gtk4_SoupMessageHeaders, get_encoding, arginfo_class_Gtk4_SoupMessageHeaders_get_encoding, ZEND_ACC_PUBLIC)

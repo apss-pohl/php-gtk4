@@ -29,20 +29,6 @@ history; an item leaves this file when it is done or decided against, it is not 
     `gtk-print-backends=file` in `settings.ini`): the dialog opens with "Print to File", but about
     15 s later the process stops dispatching its main loop, with or without input, and `setup()`
     never calls back. Find out what GTK waits for there first.
-- **Cross-thread hand-off** for the "one GUI thread + workers" shape: a thread-safe
-  `GLib::invoke_on_main(callable)` (serialise the callable or require a `parallel`-style channel;
-  `g_main_context_invoke` on the GUI context, the callable released on that thread). Needs a
-  concrete consumer (`ext-parallel` or PHP-native threads) before designing the API.
-- **What the generator still cannot shape**, in the order of how many members each blocks
-  (`gen/report.md`; the count moves as classes are bound). None of these is a missing *type* -
-  the one-class-away list is empty - they are shapes the emitters do not map yet:
-  - *a C array as an input parameter* (31), for the element types that are not scalars or strings:
-    `GApplication::open()` wants an array of `GFile` (unbound), `GActionMap::add_action_entries()`
-    an array of C structs. The scalar and string cases are mapped.
-  - *`gpointer`* (25, unsupported by design), *`GType` as a value* (19), *`GObject.Value`* (9),
-    *`GLib.HashTable`* (6), *`GLib.List`* (6) and *`GLib.PtrArray`* where the element type is
-    unbound (5). Counted on 2026-09-10 over the member lines of `gen/report.md` - methods, vfuncs
-    and properties together - so the same grep reproduces them.
 
 ## Keep (verified good, do not "clean up")
 

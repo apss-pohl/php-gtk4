@@ -108,8 +108,11 @@ A decision leaves this file when it stops being true, not when it stops being ne
   list; a boolean-plus-outs returns the outs or null); `GError **` throws `Gtk4\GError`; `GBytes` is
   a string, `GVariant` a PHP value (a `Gtk4\GVariant` handle spells a type inference cannot: a
   tuple inside a variant, `ay` from a string), a `GFile` a path, a `GType` a class name, C arrays
-  are lists;
+  are lists, bytes beside their length a string, a `GHashTable` of strings an array of name => value;
   signals take exactly `(string $signal, callable $handler)` and closures capture their context.
+  What has no PHP shape is not bound, by design: a `gpointer`, an array of C structs, a buffer the
+  caller sizes. `gen/skip.txt` gives the reason and the member to use instead, `gen/report.md` lists
+  the rest.
 - **Single GUI thread.** ZTS builds keep per-request state in module globals, but GTK stays
   single-threaded: only the thread that ran `Gtk::init()` may drive the main loop, and the
   loop-driving methods throw `Error` from any other. GLib calls a few handlers on a worker thread of its
@@ -121,6 +124,10 @@ A decision leaves this file when it stops being true, not when it stops being ne
   results over with `GLib::idle_add()`. Serving GUI windows from several request threads at once is
   not possible with GTK in any language binding
   ([docs/BUILD.md § Threads](BUILD.md#threads-and-zts)).
+  A thread-safe `GLib::invoke_on_main(callable)` for the "one GUI thread + workers" shape is decided
+  against until something concrete needs it (`ext-parallel`, PHP-native threads): the consumer decides
+  how a callable crosses threads (serialised, or a `parallel`-style channel), and with it the API. The
+  mechanism would be `g_main_context_invoke()` on the GUI context, the callable released on that thread.
 - **Five places lean on the engine beyond its API; re-check them on every PHP minor.** No public
   call covers them on every supported minor (8.6 removed `zend_exception_save()`/`_restore()`; the
   enum table's accessor is public, what it holds is not documented; no API refuses a fiber switch

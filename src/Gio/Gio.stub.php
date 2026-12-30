@@ -2011,6 +2011,22 @@ class GOutputStream extends GObject
     public function splice_finish(GAsyncResult $result): int {}
 
     /**
+     * Tries to write $count bytes from $buffer into the stream. Will block during the operation.
+     * The count is the length of $buffer, a string of bytes. write() may write fewer of them and
+     * answers with how many it wrote.
+     */
+    public function write(string $buffer, ?GCancellable $cancellable): int {}
+
+    /**
+     * Tries to write $count bytes from $buffer into the stream. Will block during the operation.
+     * The count is the length of $buffer, a string of bytes. write_all() keeps writing until all
+     * of them are written and answers with that length. A failed write_all() throws without saying
+     * how much it wrote: the stream may hold a part of the bytes. Where that matters, call write()
+     * in a loop.
+     */
+    public function write_all(string $buffer, ?GCancellable $cancellable): ?int {}
+
+    /**
      * Finishes an asynchronous stream write operation started with
      * g_output_stream_write_all_async().
      */
@@ -2390,6 +2406,12 @@ class GTlsCertificate extends GObject
      * \#11](https://docs.oasis-open.org/pkcs11/pkcs11-base/v3.0/os/pkcs11-base-v3.0-os.html) URI.
      */
     public static function new_from_pkcs11_uris(string $pkcs11_uri, ?string $private_key_pkcs11_uri = null): GTlsCertificate {}
+
+    /**
+     * Creates a #GTlsCertificate from the data in $data. It must contain a certificate and
+     * matching private key.
+     */
+    public static function new_from_pkcs12(string $data, ?string $password = null): GTlsCertificate {}
 
     /**
      * Creates one or more #GTlsCertificates from the PEM-encoded data in $file. If $file cannot be

@@ -262,6 +262,50 @@ final class WebKitCookieManagerTest extends GtkTestCase
         self::assertSame(['one', 'two'], $names);
     }
 
+    /** A list of boxed records goes in as a PHP list; what is no cookie in it is a TypeError. */
+    public function testAListOfCookiesReplacesTheStore(): void
+    {
+        $manager = $this->manager();
+        self::add($manager, self::cookie('old'));
+
+        $replaced = null;
+        $manager->replace_cookies([self::cookie('one'), self::cookie('two')], null, static function (
+            WebKitCookieManager $m,
+            GAsyncResult $result,
+        ) use (&$replaced): void {
+            $replaced = $m->replace_cookies_finish($result);
+        });
+        self::pumpUntil(static function () use (&$replaced): bool {
+            return $replaced !== null;
+        });
+        self::assertTrue($replaced);
+        $names = array_map(static fn(SoupCookie $c): string => $c->get_name(), self::cookiesOf($manager));
+        sort($names);
+        self::assertSame(['one', 'two'], $names);
+
+        try {
+            $manager->replace_cookies([], null, null);   // WebKit asserts a list that is not empty
+            self::fail('an empty list was accepted');
+        } catch (\ValueError $e) {
+            self::assertStringContainsString('must hold at least one cookie', $e->getMessage());
+        }
+        $this->expectException(\TypeError::class);
+        $this->expectExceptionMessage('must be a list of SoupCookie');
+        $manager->replace_cookies([self::cookie(), 'no cookie'], null, null);
+    }
+
+    /** Two lists of boxed records in one call: each is checked and named by its own position. */
+    public function testNotificationPermissionsTakeTwoListsOfOrigins(): void
+    {
+        $context = \Gtk4\WebKitWebContext::get_default();
+        $origin = \Gtk4\WebKitSecurityOrigin::new_for_uri('https://allowed.example');
+        $context->initialize_notification_permissions([$origin], []);
+
+        $this->expectException(\TypeError::class);
+        $this->expectExceptionMessage('Argument #2 ($disallowed_origins) must be a list of WebKitSecurityOrigin');
+        $context->initialize_notification_permissions([$origin], ['x']);
+    }
+
     /** A cookie for another host is not handed out for this one. */
     public function testCookiesAreFetchedPerUri(): void
     {

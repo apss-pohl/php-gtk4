@@ -37,14 +37,18 @@ char **strv_from_php(zval *value);
 gint *int_array_from_php(zval *value, gsize *n, uint32_t arg);
 // The same for a list of type names, spelled as gtype_from_php_name() (core/marshal) takes them.
 GType *gtype_array_from_php(zval *value, gsize *n, uint32_t arg);
-// PHP list of handles of `type` (a GObject class or interface, or a fundamental such as
-// GskRenderNode) -> the borrowed C instances, NULL-terminated (g_free() the array); `n` receives
-// the count. An element of another kind is a TypeError naming argument `arg`; a finalized or
-// disposed GObject keeps unwrap()'s Error. nullptr on either.
+// PHP list of handles of `type` (a GObject class or interface, a boxed record, or a fundamental
+// such as GskRenderNode) -> the borrowed C instances, NULL-terminated (g_free() the array); `n`
+// receives the count. An element of another kind is a TypeError naming argument `arg`; a finalized
+// or disposed GObject keeps unwrap()'s Error. nullptr on either.
 gpointer *handle_array_from_php(zval *value, GType type, gsize *n, uint32_t arg);
 // The same for a list of floats.
 gdouble *double_array_from_php(zval *value, gsize *n, uint32_t arg);
 // The same for a list of booleans; anything but an array or object converts, as PHP does.
 gboolean *bool_array_from_php(zval *value, gsize *n, uint32_t arg);
 
+// GHashTable of strings -> PHP array of name => ?string (null: a name without a value, as a HTTP
+// header parameter may be); an empty array for no table. Anything but
+// Transfer::None gives up our reference, which frees what the table owns.
+void string_table_to_php(GHashTable *table, Transfer transfer, zval *rv);
 }  // namespace phpgtk

@@ -410,6 +410,73 @@ ZEND_METHOD(Gtk4_GOutputStream, splice_finish) {
 }
 
 /**
+ * Gtk4\GOutputStream::write(string $buffer, ?GCancellable $cancellable): int
+ *
+ * Tries to write $count bytes from $buffer into the stream. Will block during the operation. The
+ * count is the length of $buffer, a string of bytes. write() may write fewer of them and answers
+ * with how many it wrote.
+ */
+ZEND_METHOD(Gtk4_GOutputStream, write) {
+  zend_string *buffer;
+  zval *cancellable = nullptr;
+  ZEND_PARSE_PARAMETERS_START(2, 2)
+  Z_PARAM_STR(buffer)
+  Z_PARAM_OBJECT_OF_CLASS_OR_NULL(cancellable, class_for_gtype(G_TYPE_CANCELLABLE))
+  ZEND_PARSE_PARAMETERS_END();
+  GOutputStream *self = PHPGTK_SELF(GOutputStream, G_TYPE_OUTPUT_STREAM);
+  const gsize buffer_n = ZSTR_LEN(buffer);
+  GObject *cancellable_o = nullptr;
+  if (cancellable != nullptr) {
+    cancellable_o = unwrap(cancellable, G_TYPE_CANCELLABLE);
+    if (cancellable_o == nullptr) RETURN_THROWS();
+  }
+  GError *error = nullptr;
+  const auto value = static_cast<zend_long>(g_output_stream_write(
+      self, reinterpret_cast<const guint8 *>(ZSTR_VAL(buffer)), buffer_n,
+      cancellable_o != nullptr ? G_CANCELLABLE(cancellable_o) : nullptr, &error));
+  if (error != nullptr) {
+    throw_gerror(error);
+    RETURN_THROWS();
+  }
+  RETURN_LONG(value);
+}
+
+/**
+ * Gtk4\GOutputStream::write_all(string $buffer, ?GCancellable $cancellable): ?int
+ *
+ * Tries to write $count bytes from $buffer into the stream. Will block during the operation. The
+ * count is the length of $buffer, a string of bytes. write_all() keeps writing until all of them
+ * are written and answers with that length. A failed write_all() throws without saying how much it
+ * wrote: the stream may hold a part of the bytes. Where that matters, call write() in a loop.
+ */
+ZEND_METHOD(Gtk4_GOutputStream, write_all) {
+  zend_string *buffer;
+  zval *cancellable = nullptr;
+  ZEND_PARSE_PARAMETERS_START(2, 2)
+  Z_PARAM_STR(buffer)
+  Z_PARAM_OBJECT_OF_CLASS_OR_NULL(cancellable, class_for_gtype(G_TYPE_CANCELLABLE))
+  ZEND_PARSE_PARAMETERS_END();
+  GOutputStream *self = PHPGTK_SELF(GOutputStream, G_TYPE_OUTPUT_STREAM);
+  const gsize buffer_n = ZSTR_LEN(buffer);
+  GObject *cancellable_o = nullptr;
+  if (cancellable != nullptr) {
+    cancellable_o = unwrap(cancellable, G_TYPE_CANCELLABLE);
+    if (cancellable_o == nullptr) RETURN_THROWS();
+  }
+  gsize bytes_written = 0;
+  GError *error = nullptr;
+  const gboolean ok = g_output_stream_write_all(
+      self, reinterpret_cast<const guint8 *>(ZSTR_VAL(buffer)), buffer_n, &bytes_written,
+      cancellable_o != nullptr ? G_CANCELLABLE(cancellable_o) : nullptr, &error);
+  if (error != nullptr) {
+    throw_gerror(error);
+    RETURN_THROWS();
+  }
+  if (!ok) RETURN_NULL();
+  ZVAL_LONG(return_value, static_cast<zend_long>(bytes_written));
+}
+
+/**
  * Gtk4\GOutputStream::write_all_finish(GAsyncResult $result): ?int
  *
  * Finishes an asynchronous stream write operation started with g_output_stream_write_all_async().

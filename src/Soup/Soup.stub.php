@@ -132,6 +132,14 @@ final class SoupMessageHeaders
     /** Calls $func once for each header value in $hdrs. */
     public function foreach(callable $func): void {}
 
+    /**
+     * Looks up the "Content-Disposition" header in $hdrs, parses it, and returns its value in
+     * *$disposition and *$params.
+     *
+     * @return array{?string, array}|null
+     */
+    public function get_content_disposition(): ?array {}
+
     /** Gets the message body length that $hdrs declare. */
     public function get_content_length(): int {}
 

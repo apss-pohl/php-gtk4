@@ -144,6 +144,12 @@ const WEB_SECURITY_SEE = 'See "Loading untrusted content in a web view" in php-g
  * docblock instead.
  */
 const METHOD_NOTES = [
+    'Gio.OutputStream.write' => 'The count is the length of $buffer, a string of bytes. write() may write '
+        . 'fewer of them and answers with how many it wrote.',
+    'Gio.OutputStream.write_all' => 'The count is the length of $buffer, a string of bytes. write_all() keeps '
+        . 'writing until all of them are written and answers with that length. A failed write_all() throws '
+        . 'without saying how much it wrote: the stream may hold a part of the bytes. Where that matters, call '
+        . 'write() in a loop.',
     'WebKit.Settings.set_disable_web_security' => 'Security: `true` turns off the same-origin policy, '
         . 'so every page can read and script every other origin. For debugging only. ' . WEB_SECURITY_SEE,
     'WebKit.Settings.set_allow_universal_access_from_file_urls' => 'Security: `true` lets a page loaded '
@@ -862,6 +868,9 @@ const ARG_PRECONDITIONS = [
         'zend_hash_num_elements(Z_ARRVAL_P(iconnames)) > 0', 'must name at least one icon']],
     'g_key_file_set_locale_string_list' => [[4,
         'zend_hash_num_elements(Z_ARRVAL_P(list)) > 0', 'must not be empty']],
+    // WebKit asserts `cookies`, and an empty GList is NULL
+    'webkit_cookie_manager_replace_cookies' => [[1,
+        'zend_hash_num_elements(Z_ARRVAL_P(cookies)) > 0', 'must hold at least one cookie']],
     // gtk_builder_add_objects_from_*() asserts `object_ids[0] != NULL`: building "only
     // these objects" needs at least one of them named
     'gtk_builder_add_objects_from_file' => [[2,

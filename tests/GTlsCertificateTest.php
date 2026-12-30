@@ -69,6 +69,19 @@ final class GTlsCertificateTest extends GtkTestCase
         }
     }
 
+    /** PKCS #12 data is bytes beside their length: one PHP string, and what is no archive a GError. */
+    public function testWhatIsNoPkcs12ArchiveIsAGError(): void
+    {
+        try {   // the length beside the bytes is no argument of its own: the password is the second
+            GTlsCertificate::new_from_pkcs12('x', "a\0b");
+            self::fail('a password with a NUL was accepted');
+        } catch (\ValueError $e) {
+            self::assertStringContainsString('Argument #2 ($password)', $e->getMessage());
+        }
+        $this->expectException(GError::class);
+        GTlsCertificate::new_from_pkcs12("\0not an archive\xff", null);
+    }
+
     public function testAPemParsesIntoACertificate(): void
     {
         $cert = GTlsCertificate::new_from_pem(self::PEM, -1);

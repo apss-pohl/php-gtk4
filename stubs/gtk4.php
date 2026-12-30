@@ -9865,6 +9865,30 @@ class GOutputStream extends GObject
         return 0;
     }
     /**
+     * Tries to write $count bytes from $buffer into the stream. Will block during the operation.
+     * The count is the length of $buffer, a string of bytes. write() may write fewer of them and
+     * answers with how many it wrote.
+     */
+    public function write(string $buffer, ?GCancellable $cancellable): int
+    {
+        unset($buffer);
+        unset($cancellable);
+        return 0;
+    }
+    /**
+     * Tries to write $count bytes from $buffer into the stream. Will block during the operation.
+     * The count is the length of $buffer, a string of bytes. write_all() keeps writing until all
+     * of them are written and answers with that length. A failed write_all() throws without saying
+     * how much it wrote: the stream may hold a part of the bytes. Where that matters, call write()
+     * in a loop.
+     */
+    public function write_all(string $buffer, ?GCancellable $cancellable): ?int
+    {
+        unset($buffer);
+        unset($cancellable);
+        return null;
+    }
+    /**
      * Finishes an asynchronous stream write operation started with
      * g_output_stream_write_all_async().
      */
@@ -10389,6 +10413,16 @@ class GTlsCertificate extends GObject
         return null;
     }
     /**
+     * Creates a #GTlsCertificate from the data in $data. It must contain a certificate and
+     * matching private key.
+     */
+    public static function new_from_pkcs12(string $data, ?string $password = null): GTlsCertificate
+    {
+        unset($data);
+        unset($password);
+        return null;
+    }
+    /**
      * Creates one or more #GTlsCertificates from the PEM-encoded data in $file. If $file cannot be
      * read or parsed, the function will return `null` and set $error. If $file does not contain
      * any PEM-encoded certificates, this will return an empty list and not set $error.
@@ -10558,6 +10592,12 @@ final class GrapheneMatrix
         unset($yy);
         unset($x_0);
         unset($y_0);
+        return null;
+    }
+    /** Initializes a #graphene_matrix_t with the given array of floating point values. */
+    public function init_from_float(array $v): GrapheneMatrix
+    {
+        unset($v);
         return null;
     }
     /** Initializes a #graphene_matrix_t using the values of the given matrix. */
@@ -11412,6 +11452,12 @@ final class GrapheneVec2
         unset($y);
         return null;
     }
+    /** Initializes $v with the contents of the given array. */
+    public function init_from_float(array $src): GrapheneVec2
+    {
+        unset($src);
+        return null;
+    }
     /** Copies the contents of $src into $v. */
     public function init_from_vec2(GrapheneVec2 $src): GrapheneVec2
     {
@@ -11618,6 +11664,12 @@ final class GrapheneVec3
         unset($z);
         return null;
     }
+    /** Initializes a #graphene_vec3_t with the values from an array. */
+    public function init_from_float(array $src): GrapheneVec3
+    {
+        unset($src);
+        return null;
+    }
     /** Initializes a #graphene_vec3_t with the values of another #graphene_vec3_t. */
     public function init_from_vec3(GrapheneVec3 $src): GrapheneVec3
     {
@@ -11811,6 +11863,12 @@ final class GrapheneVec4
         unset($y);
         unset($z);
         unset($w);
+        return null;
+    }
+    /** Initializes a #graphene_vec4_t with the values inside the given array. */
+    public function init_from_float(array $src): GrapheneVec4
+    {
+        unset($src);
         return null;
     }
     /**
@@ -37217,6 +37275,16 @@ final class SoupMessageHeaders
     {
         unset($func);
     }
+    /**
+     * Looks up the "Content-Disposition" header in $hdrs, parses it, and returns its value in
+     * *$disposition and *$params.
+     *
+     * @return array{?string, array}|null
+     */
+    public function get_content_disposition(): ?array
+    {
+        return null;
+    }
     /** Gets the message body length that $hdrs declare. */
     public function get_content_length(): int
     {
@@ -38013,6 +38081,13 @@ final class WebKitCookieManager extends GObject
         unset($result);
         return [];
     }
+    /** Asynchronously replace all cookies in $cookie_manager with the given list of $cookies. */
+    public function replace_cookies(array $cookies, ?GCancellable $cancellable, ?callable $callback): void
+    {
+        unset($cookies);
+        unset($cancellable);
+        unset($callback);
+    }
     /** Finish an asynchronous operation started with webkit_cookie_manager_replace_cookies(). */
     public function replace_cookies_finish(GAsyncResult $result): bool
     {
@@ -38519,6 +38594,15 @@ final class WebKitFormSubmissionRequest extends GObject
     private function __construct()
     {
     }
+    /**
+     * Get lists of the text fields contained in the form associated to $request.
+     *
+     * @return array{array, array}|null
+     */
+    public function list_text_fields(): ?array
+    {
+        return null;
+    }
     /** Continue the form submission. */
     public function submit(): void
     {
@@ -38810,6 +38894,15 @@ class WebKitInputMethodContext extends GObject
     public function get_input_purpose(): WebKitInputPurpose
     {
         return null;
+    }
+    /**
+     * Get the pre-edit string and a list of WebKitInputMethodUnderline.
+     *
+     * @return array{?string, array, int}
+     */
+    public function get_preedit(): array
+    {
+        return [];
     }
     /** Notify $context that cursor area changed in input associated. */
     public function notify_cursor_area(int $x, int $y, int $width, int $height): void
@@ -41232,6 +41325,12 @@ final class WebKitWebContext extends GObject
     public function get_time_zone_override(): string
     {
         return '';
+    }
+    /** Sets initial desktop notification permissions for the $context. */
+    public function initialize_notification_permissions(array $allowed_origins, array $disallowed_origins): void
+    {
+        unset($allowed_origins);
+        unset($disallowed_origins);
     }
     /** Get whether automation is allowed in $context. */
     public function is_automation_allowed(): bool
